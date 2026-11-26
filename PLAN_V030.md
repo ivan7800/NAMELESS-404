@@ -1,3 +1,5 @@
+> Documento histórico. Para el estado y las instrucciones vigentes, consulta README.md y QA_V032.md.
+
 # Plan de producción — NAMELESS 404 hacia 9,5/10
 
 ## Fase inmediata — Verificar hardware y control

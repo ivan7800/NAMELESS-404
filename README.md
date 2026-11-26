@@ -1,37 +1,41 @@
-# NAMELESS 404 Premium v0.31 — Cinematic Camera
+# NAMELESS 404 v0.32 — Memorias cruzadas
 
-Juego web original de terror psicológico inspirado en la presentación de Nintendo DS. Conserva los **siete días, tres finales**, RPG maldito de 8 bits, modo libro de dos pantallas, escena del edificio Kiba, sigilo y persecuciones. Incluye código TypeScript y pruebas reproducibles.
+Aventura de terror psicológico de siete días y tres finales. Aki investiga el cartucho SIN_NOMBRE.NDS, los recuerdos de Nao y La Copista. Conserva la doble pantalla, el RPG de 8 bits, el movimiento por casillas y los giros de 90°.
 
-## Iniciar en Linux Mint
+[Jugar en GitHub Pages](https://ivan7800.github.io/NAMELESS-404/)
 
-Descomprime el ZIP completo. Abre una terminal en `NAMELESS-404-PREMIUM-v0.31` y ejecuta:
+## Cambios de esta versión
+- Seis deducciones de dos pasos, con pistas escritas y reintentos sin perder progreso. Abren las puertas y rutas de la campaña existente; no son preguntas opcionales separadas de la historia.
+- Día 2: reproducir el eco y leer el número invertido de la habitación 207.
+- Día 3: recuperar la hora del billete y dirigir el tren hacia la salida.
+- Día 4: desplegar la anatomía del papel desde fuera hacia dentro.
+- Día 5: reconstruir la dirección y reconocer a sus dos habitantes.
+- Día 6: devolver los minutos robados y detener la rueda en cero.
+- Día 7: reconocer la voluntad de la copia antes de elegir libremente entre los tres finales.
+- Escenas de resolución propias y seis hitos visuales: puerta 207, panel de estación, radiografía, casa, horno y terminal de origen. Se conservan los mapas y la dirección artística existentes.
+- La Copista usa visión, sonido y memoria también en los días 2–7. Se borra su recuerdo al cambiar de capítulo.
+- Carga robusta ante banderas inválidas; el estado importado no comparte referencias con su origen. Cerrar la introducción sin iniciar/continuar no borra el autoguardado previo.
+- CI compila, prueba y publica el mismo artefacto; docs se actualiza automáticamente desde dist.
 
+## Jugar y controles
+Linux: `chmod +x INICIAR-LINUX.sh` y `./INICIAR-LINUX.sh`. Mantén la terminal abierta y visita http://127.0.0.1:8765/ . Windows: usa INICIAR-WINDOWS.bat o la página publicada. Los guardados dependen del navegador y del origen; exporta JSON antes de cambiar de equipo, puerto o navegador.
+
+Flechas/WASD: moverse. E/Intro: examinar. X: cambiar mundo. L: linterna. G: guardar. C/V: sigilo y tuercas del Día 1. El ratón/dedo permite mirar sin cambiar la casilla. Las deducciones usan botones accesibles por ratón, táctil y Tab/Intro; en mando, izquierda/derecha eligen y A responde. Arriba/abajo permiten alejarse del objeto. Sonido y destellos son opcionales.
+
+Autoguardado y guardado manual son independientes. Continuar elige el más reciente y prueba el otro si está dañado. Exportar/importar permite conservar copias JSON. Los guardados antiguos con puertas ya abiertas conservan su progreso; los puzles aún pendientes usan las nuevas deducciones.
+
+## Desarrollo y verificación
 ```sh
-chmod +x INICIAR-LINUX.sh
-./INICIAR-LINUX.sh
-```
-
-Si el navegador no se abre automáticamente, visita `http://127.0.0.1:8765/`. Mantén la terminal abierta. Puedes verificar el paquete con `./INICIAR-LINUX.sh --check` y cerrar el juego con `Ctrl+C`. No necesitas instalar Node ni npm para jugar. El servidor escucha solo en tu ordenador y desactiva cachés de JavaScript; no borra las partidas.
-
-## Novedades de cámara
-
-- Al girar o caminar, la vista **se mueve suavemente**; el personaje sigue utilizando las casillas y la lógica originales.
-- **Arrastra el ratón o el dedo sobre una pantalla del modo libro** para mirar alrededor (±39° horizontal, ±14° vertical). Mirar no cambia las coordenadas, no modifica las interacciones y no altera el guardado.
-- Nuevos botones **Mirar ◀ / Mirar ▶ / Centrar vista**. La opción **Cámara: clásica** vuelve al giro visual instantáneo. La preferencia del sistema de movimiento reducido elimina el suavizado.
-- Una cámara visual común alimenta Canvas 2D, WebGL2 nativo y el código Three.js. El aspecto de los dos últimos **no se ha validado en hardware físico**.
-- Se mantiene el control inmediato de la v0.26, el sigilo con `C`, las tuercas con `V`, la interacción con `E`, el cambio de mundo con `X` y el guardado con `G`.
-
-## Probar código y navegador
-
-Con Node/TypeScript disponibles:
-
-```sh
+npm ci
+npm run typecheck:three
+npm run build
 npm run test:all
-npm run build:offline
 node --check dist/bundle.js
-python3 tests/camera-browser031.py
+pip install -r requirements-qa.txt
+python -m playwright install chromium
+python tests/campaign-browser032.py
 ```
 
-La prueba de Chromium requiere Playwright y Chromium. Para la edición con Three.js se necesita descargar las dependencias npm y ejecutar `npm run typecheck:three` y `npm run dev`. `dist/index.html` está compilado y funciona sin esos pasos.
+`npm run dev` inicia Vite/Three.js. `npm run build:offline` genera WebGL2 nativo con fallback Canvas 2D y sincroniza docs. El build Vite queda en dist-vite. Los tres módulos históricos principales siguen con comprobación TypeScript parcial.
 
-Consulta `QA_V031.md` y `PLAN_V031.md` para resultados, limitaciones y próximos hitos hacia el 9,5/10. Este paquete no incluye recursos copiados de juegos comerciales.
+Consulta [QA vigente](QA_V032.md). Esta versión no se declara 1.0: faltan playtests humanos de ritmo, validación en hardware físico y evaluación final de la calidad homogénea de la campaña. No hay duración humana medida.

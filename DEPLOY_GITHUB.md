@@ -1,3 +1,5 @@
+> Documento histórico. Para el estado y las instrucciones vigentes, consulta README.md y QA_V032.md.
+
 # Publicación de NAMELESS 404 en GitHub Pages
 
 - Repositorio: https://github.com/ivan7800/NAMELESS-404

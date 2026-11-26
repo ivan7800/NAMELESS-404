@@ -68,3 +68,5 @@ body.focus-mode .omen-status{color:#89918b;background:transparent;}
 /* v0.26 — Respuesta inmediata y estado visual del botón físico/táctil. */
 .pad button,[data-dir],#interact,#swap,#light,#sneak,#decoy{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;}
 .pad button:active,#interact:active,#swap:active,#light:active,#sneak:active,#decoy:active{background:#668c80;border-color:#d7ead2;box-shadow:0 0 0 2px #a6d3b333 inset;}
+
+#puzzlePanel{border:1px solid #c4b58a;padding:1rem;margin:1rem 0;background:#172a2d}#puzzlePanel h2{font-size:1rem}#puzzleClues{line-height:1.6}#puzzlePanel button{min-height:44px}

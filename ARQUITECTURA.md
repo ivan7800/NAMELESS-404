@@ -1,13 +1,11 @@
-# Arquitectura — NAMELESS 404 Premium v0.18
+# Arquitectura vigente v0.32
 
-- **Motor y campaña:** `src/engine.ts` conserva el estado de los siete días y los tres finales; VERSION=13 para migrar guardados previos.
-- **IA pura:** `src/premium/CopyistBrain.ts`, con detección visual prioritaria, investigación de pasos/superficies, investigación de señuelo y último recuerdo.
-- **Sigilo puro:** `src/premium/KibaStealth.ts`, clasificación acústica, ruido de pisadas, destino de tuerca hasta cuatro casillas libres y saneamiento de marcadores.
-- **Audio Día 1:** `src/premium/DayOneAudio.ts`; mezcla ambiental y sonidos procedurales activados únicamente por el usuario.
-- **Arte Día 1:** `src/premium/DayOneArt.ts`, decoración 2.5D con oclusión y estado táctico dentro de la pantalla.
-- **Gráficos:** `src/render.ts` Canvas2D, `src/gfx/RetroWebGL.ts` nativo, `src/three/ThreeRenderer.ts` opcional tras instalación npm.
-- **UI y guardados:** `src/bootstrap.ts`; estado de controles, mando, autoguardado, importación/exportación JSON; `index.html` y `style.css`.
-- **Entrega offline:** `scripts/build-offline.mjs` combina módulos ES compilados en `dist/bundle.js` para ejecutar sin dependencia externa.
-- **Linux:** `INICIAR-LINUX.sh` inicia HTTP `127.0.0.1:8765` con Python 3; comandos `--check` y `--no-browser`.
+- Motor: src/engine.ts, estado de siete días y tres finales. Se conserva la versión de guardado 15; flags de deducción ausentes empiezan en cero y puertas ya abiertas se preservan.
+- CampaignPuzzles.ts: contenido tipado de los seis enigmas. puzzleView valida posición, mundo y requisitos. answerPuzzle aplica la secuencia; solo la resolución completa permite ejecutar el cambio de mapa original.
+- CopyistBrain.ts: percepción compartida por todos los días, con acústica y velocidad ajustadas en estación/depósito/origen. Sin visión a través de paredes; los sonidos pueden delatar una zona.
+- BookMode.ts: Canvas y composición de las dos pantallas. Hitos proyectados de capítulos 2–7 con recorte por rayos, también sobre la imagen GPU.
+- bootstrap.ts: controles, panel de deducción accesible, audio y persistencia. El guardado automático requiere haber iniciado, recuperado o importado una partida.
+- normalize valida flags antes de consultar mapas y clona los datos de entrada. Una carga rechazada conserva el estado vivo.
+- build-offline.mjs combina módulos y sincroniza docs. Vite produce dist-vite por separado. Actions compila ambas variantes y publica docs después de las pruebas de motor y navegador.
 
-Las reglas nuevas no se aplican a los Días 2–7. `engine.ts` continúa con `@ts-nocheck`: el motor requiere migración posterior a tipado TypeScript real. Documentar una compilación PASS no significa que ese archivo tenga comprobación de tipos completa.
+Se mantienen @ts-nocheck en engine, render y bootstrap. No se afirma una migración estricta completa. Ver QA_V032.md para resultados y límites.

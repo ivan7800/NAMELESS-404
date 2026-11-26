@@ -1,3 +1,4 @@
+const {solveDeductions}=require('./campaign-route.cjs');
 'use strict';
 const assert=require('node:assert/strict');
 const E=require('../.testbuild/engine.js').NamelessEngine;
@@ -23,7 +24,7 @@ function goRpg(g,x,y){const s=g.state();const path=E.bfs(E.rpgMap(s),s.px,s.py,x
   }
   assert.equal(s.px,x);assert.equal(s.py,y);
 }
-function enter6(){const g=E.newGame(),s=g.state();s.day=5;s.won=true;s.endingStage=3;s.d5House=true;g.interact();assert.equal(s.day,6);return g;}
+function enter6(){const g=E.newGame(),s=g.state();s.day=5;s.won=true;s.endingStage=3;s.d5House=true;g.interact();solveDeductions(g);assert.equal(s.day,6);return g;}
 test('nuevos mapas y objetos accesibles',()=>{
   assert.equal(E.REAL_6.length,14);assert(E.REAL_6.every(row=>row.length===16));
   assert.equal(E.RPG_6.length,13);assert(E.RPG_6.every(row=>row.length===16));
@@ -40,29 +41,29 @@ test('transición y memoria narrativa de los cinco días',()=>{
 });
 test('orden estricto, apertura física y desenlace',()=>{
   const g=enter6(),s=g.state();assert(E.wall(E.realMap(s),8.5,6.5));
-  s.rx=12.5;s.ry=3.5;g.interact();assert(!s.d6Furnace);
-  g.swap();s.px=4;s.py=4;g.interact();assert(!s.d6Index);
-  s.px=11;s.py=5;g.interact();assert(!s.d6Vent);
-  g.swap();s.rx=11.5;s.ry=10.5;g.interact();assert(!s.d6Negative);
-  s.rx=4.5;s.ry=3.5;g.interact();assert(s.d6Label);
-  g.swap();s.px=4;s.py=4;g.interact();assert(s.d6Index);
-  g.swap();s.rx=12.5;s.ry=3.5;g.interact();assert(s.d6Furnace&&s.chase);
-  g.swap();s.px=11;s.py=5;g.interact();assert(s.d6Vent&&!s.chase);assert(!E.wall(E.realMap(s),8.5,6.5));
-  g.swap();s.rx=11.5;s.ry=10.5;g.interact();assert(s.d6Negative);
+  s.rx=12.5;s.ry=3.5;g.interact();solveDeductions(g);assert(!s.d6Furnace);
+  g.swap();s.px=4;s.py=4;g.interact();solveDeductions(g);assert(!s.d6Index);
+  s.px=11;s.py=5;g.interact();solveDeductions(g);assert(!s.d6Vent);
+  g.swap();s.rx=11.5;s.ry=10.5;g.interact();solveDeductions(g);assert(!s.d6Negative);
+  s.rx=4.5;s.ry=3.5;g.interact();solveDeductions(g);assert(s.d6Label);
+  g.swap();s.px=4;s.py=4;g.interact();solveDeductions(g);assert(s.d6Index);
+  g.swap();s.rx=12.5;s.ry=3.5;g.interact();solveDeductions(g);assert(s.d6Furnace&&s.chase);
+  g.swap();s.px=11;s.py=5;g.interact();solveDeductions(g);assert(s.d6Vent&&!s.chase);assert(!E.wall(E.realMap(s),8.5,6.5));
+  g.swap();s.rx=11.5;s.ry=10.5;g.interact();solveDeductions(g);assert(s.d6Negative);
   g.swap();s.px=13;s.py=9;g.move('ArrowDown');assert(s.won);
-  for(let i=0;i<3;i++)g.interact();assert(E.objective(s).includes('DIA 7'));
+  for(let i=0;i<3;i++)g.interact();solveDeductions(g);assert(E.objective(s).includes('DIA 7'));
 });
 test('recorrido completo con controles y colisiones normales',()=>{
   const g=enter6(),s=g.state();
-  goReal(g,4,3);g.interact();assert(s.d6Label);
-  g.swap();goRpg(g,4,4);g.interact();assert(s.d6Index);
-  g.swap();goReal(g,12,3);g.interact();assert(s.d6Furnace&&s.chase);
-  g.swap();goRpg(g,11,5);g.interact();assert(s.d6Vent&&!s.chase);
-  g.swap();goReal(g,11,10);g.interact();assert(s.d6Negative);
+  goReal(g,4,3);g.interact();solveDeductions(g);assert(s.d6Label);
+  g.swap();goRpg(g,4,4);g.interact();solveDeductions(g);assert(s.d6Index);
+  g.swap();goReal(g,12,3);g.interact();solveDeductions(g);assert(s.d6Furnace&&s.chase);
+  g.swap();goRpg(g,11,5);g.interact();solveDeductions(g);assert(s.d6Vent&&!s.chase);
+  g.swap();goReal(g,11,10);g.interact();solveDeductions(g);assert(s.d6Negative);
   g.swap();goRpg(g,13,10);assert(s.won,'El Día 6 debe poder terminarse');
 });
 test('migración v0.11, copia completa y rechazo de estados malformados',()=>{
-  const g=enter6(),s=g.state();goReal(g,4,3);g.interact();
+  const g=enter6(),s=g.state();goReal(g,4,3);g.interact();solveDeductions(g);
   const copy=JSON.parse(JSON.stringify(s)),other=E.newGame();
   assert(other.load(copy));assert(other.state().d6Label);assert.equal(other.state().day,6);
   const bad={...copy,day:8};assert(!other.load(bad));assert(other.state().d6Label);

@@ -2,6 +2,208 @@
 (()=>{
 "use strict";
 
+// premium/CampaignPuzzles.js
+const CAMPAIGN_PUZZLES = [
+    {
+        "day": 2,
+        "title": "El huésped del agua",
+        "requires": "d2Frequency",
+        "gate": "d2Reflection",
+        "x": 11,
+        "y": 4,
+        "clues": [
+            "El interfono conserva tres golpes: dos breves y uno largo.",
+            "El agua invierte los números, pero nunca el orden de los golpes."
+        ],
+        "questions": [
+            "Reproduce la llamada que llega desde el cuarto.",
+            "El reflejo escribe 702. ¿Qué número queda fuera del agua?"
+        ],
+        "options": [
+            [
+                "Breve · breve · largo",
+                "Largo · breve · breve",
+                "Tres golpes largos"
+            ],
+            [
+                "702",
+                "207",
+                "270"
+            ]
+        ],
+        "answers": [
+            0,
+            1
+        ],
+        "scene": "En el agua aparece Nao de espaldas. Aki levanta una mano; ella no lo imita. Por primera vez, alguien al otro lado hace un gesto propio."
+    },
+    {
+        "day": 3,
+        "title": "La salida que recuerda",
+        "requires": "d3Schedule",
+        "gate": "d3Signal",
+        "x": 10,
+        "y": 6,
+        "clues": [
+            "Billete: salida 00:13. El reloj del cartucho retrocede.",
+            "Panel: el tren anunciado como LLEGADA conduce al archivo. SALIDA devuelve al viajero."
+        ],
+        "questions": [
+            "El reloj empieza en 00:14. ¿Cómo recuperas la hora del billete?",
+            "La megafonía anuncia tu llegada. ¿Qué señal debe obedecer el tren?"
+        ],
+        "options": [
+            [
+                "Avanzar un minuto",
+                "Detener el reloj",
+                "Retroceder un minuto"
+            ],
+            [
+                "LLEGADA",
+                "SALIDA",
+                "Ambas señales"
+            ]
+        ],
+        "answers": [
+            2,
+            1
+        ],
+        "scene": "El último pasajero deja su billete en el asiento. Lleva el nombre de Aki, pero una letra distinta. «Yo también quería volver», dice antes de que se cierre la puerta."
+    },
+    {
+        "day": 4,
+        "title": "La anatomía del papel",
+        "requires": "d4Xray",
+        "gate": "d4Fold",
+        "x": 11,
+        "y": 5,
+        "clues": [
+            "La radiografía muestra tres capas: piel, hueso y una habitación vacía.",
+            "Nota de Nao: abrir desde fuera hacia dentro; nunca cortar lo que todavía recuerda."
+        ],
+        "questions": [
+            "¿Qué capa debe desplegarse primero?",
+            "Tras levantar la piel, ¿qué separas de la habitación?"
+        ],
+        "options": [
+            [
+                "La habitación",
+                "La piel",
+                "Quemar la placa"
+            ],
+            [
+                "El hueso",
+                "La memoria",
+                "La firma"
+            ]
+        ],
+        "answers": [
+            1,
+            0
+        ],
+        "scene": "Una enfermera alisa la sábana. Debajo no hay nadie. «Se acuerda del dolor», dice. Nao escribió en el margen: eso basta para que importe."
+    },
+    {
+        "day": 5,
+        "title": "Una dirección compartida",
+        "requires": "d5Plot",
+        "gate": "d5Street",
+        "x": 11,
+        "y": 5,
+        "clues": [
+            "Libro del barrio: el portal azul queda entre la panadería y el pozo.",
+            "En el solar persisten tres sombras: horno a la izquierda, brocal a la derecha y mesa en medio."
+        ],
+        "questions": [
+            "Reconstruye la calle de izquierda a derecha.",
+            "Hay dos llaves sobre la mesa. ¿Qué recuerdo admite a los dos habitantes?"
+        ],
+        "options": [
+            [
+                "Pozo · casa · panadería",
+                "Panadería · casa · pozo",
+                "Casa · pozo · panadería"
+            ],
+            [
+                "Solo quien llegó primero",
+                "Ninguno existió",
+                "Los dos vivieron aquí"
+            ]
+        ],
+        "answers": [
+            1,
+            2
+        ],
+        "scene": "La mesa aparece con dos tazas usadas. Aki reconoce una grieta en ambas. La casa no elige a su dueño; conserva el sitio que cada uno dejó."
+    },
+    {
+        "day": 6,
+        "title": "Los minutos devueltos",
+        "requires": "d6Furnace",
+        "gate": "d6Vent",
+        "x": 11,
+        "y": 5,
+        "clues": [
+            "Etiqueta: faltan tres minutos. Índice: las urnas guardan tiempo, no cuerpos.",
+            "El horno cuenta hacia delante. La rueda inversa devuelve un minuto por vuelta; el cero abre la compuerta."
+        ],
+        "questions": [
+            "El contador marca tres. ¿En qué dirección giras?",
+            "Tras devolver los tres minutos, ¿dónde detienes la rueda?"
+        ],
+        "options": [
+            [
+                "En sentido inverso",
+                "En el sentido del horno",
+                "Romper la rueda"
+            ],
+            [
+                "En siete",
+                "En cero",
+                "En tres"
+            ]
+        ],
+        "answers": [
+            0,
+            1
+        ],
+        "scene": "El polvo vuelve a formar una mano infantil sobre el vidrio. Se abre lentamente y deja caer una llave. Nao no guardó aquel instante por su valor; no soportaba perderlo."
+    },
+    {
+        "day": 7,
+        "title": "El derecho a un nombre",
+        "requires": "d7Voice",
+        "gate": "d7Name",
+        "x": 11,
+        "y": 5,
+        "clues": [
+            "La terminal registra a Nao y a su copia con recuerdos distintos.",
+            "La prueba de voz contiene dos respuestas diferentes a la misma pregunta. Un nombre identifica una vida; no acredita su propiedad."
+        ],
+        "questions": [
+            "¿Qué demuestra la segunda respuesta?",
+            "¿Qué debe reconocer el nombre original antes de abrir la cámara?"
+        ],
+        "options": [
+            [
+                "Una grabación idéntica",
+                "Una vida con voluntad propia",
+                "Un error que borrar"
+            ],
+            [
+                "Quién merece poseer a Nao",
+                "Quién fue primero",
+                "El derecho de ambas vidas a existir"
+            ]
+        ],
+        "answers": [
+            1,
+            2
+        ],
+        "scene": "Aki pronuncia su nombre. Del otro lado llega otro, dicho con miedo. La Copista deja de repetirlo. Los altares aguardan: comprender lo ocurrido no elimina el precio de elegir."
+    }
+];
+
 // premium/CopyistModel.js
 const COPYIST_INK = [.042, .055, .071];
 const COPYIST_CLOTH = [.076, .09, .10];
@@ -601,6 +803,7 @@ function tensionLevel(stage, threat) {
 
 
 
+
 /* NAMELESS 404 — motor original preservado en la migración v0.9 (tipado progresivo). */
 const NamelessEngine = (function () {
     'use strict';
@@ -1101,6 +1304,15 @@ const NamelessEngine = (function () {
     function normalize(v) {
         if (!v || typeof v !== 'object' || ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, VERSION].includes(v.version))
             return null;
+        // Validate before map access; clone so rejected/imported data never aliases the caller.
+        if (!v.flags || typeof v.flags !== 'object' || Array.isArray(v.flags))
+            return null;
+        try {
+            v = JSON.parse(JSON.stringify(v));
+        }
+        catch {
+            return null;
+        }
         const z = initial();
         for (let k of Object.keys(z))
             if (k in v)
@@ -1180,6 +1392,12 @@ const NamelessEngine = (function () {
                 delete z.flags.copyistMemory;
         }
         sanitizeFinale(z.flags, z.day, z.key, z.tape, z.steps);
+        for (const puzzle of CAMPAIGN_PUZZLES) {
+            const key = 'deduction' + puzzle.day;
+            const progress = z.flags[key];
+            z.flags[key] = z[puzzle.gate] ? puzzle.answers.length :
+                Number.isInteger(progress) && progress >= 0 && progress <= puzzle.answers.length ? progress : 0;
+        }
         z.room = roomAt(z.rx, z.ry, z.day);
         return z;
     }
@@ -1246,7 +1464,7 @@ const NamelessEngine = (function () {
             s.hidden = false;
             s.room = roomAt(s.rx, s.ry, s.day);
             s.entityX = 13.5;
-            s.entityY = 11.5;
+            s.entityY = s.day === 7 ? 4.5 : 11.5;
             s.threat = 23;
             s.encounter++;
             delete s.flags.copyistMemory;
@@ -1314,34 +1532,31 @@ const NamelessEngine = (function () {
                     mark('copyist-lost', 'SE HA DETENIDO', 'La Copista gira hacia el lugar donde te vio por última vez. No sabe en qué habitación estás.');
                 return;
             }
-            if (s.hidden) {
-                s.threat = Math.max(0, s.threat - 16);
-                return;
-            }
+            // Later chapters use sight and remembered sound, never omniscient tracking.
             const d = distance(s.rx, s.ry, s.entityX, s.entityY);
-            if (d < .8) {
+            if (d < .8 && !s.hidden) {
                 encounter();
                 return;
             }
-            if (d < 11) {
-                s.threat = Math.min(100, s.threat + Math.max(4, 14 - d));
-                const path = bfs(realMap(s), s.entityX, s.entityY, s.rx, s.ry);
-                if (path.length > 1) {
-                    let target = path[1], xx = target[0] + .5, yy = target[1] + .5, dx = xx - s.entityX, dy = yy - s.entityY, l = Math.hypot(dx, dy);
-                    const speed = .31;
-                    if (l > .005) {
-                        let nx = s.entityX + dx / l * Math.min(l, speed), ny = s.entityY + dy / l * Math.min(l, speed);
-                        if (!collision(realMap(s), nx, ny)) {
-                            s.entityX = nx;
-                            s.entityY = ny;
-                        }
+            const decision = decideCopyist({ playerX: s.rx, playerY: s.ry, entityX: s.entityX, entityY: s.entityY,
+                light: s.light, hidden: s.hidden, steps: s.steps, visible: lineOfSight(s.entityX, s.entityY, s.rx, s.ry),
+                noiseLevel: s.day === 3 ? 1.5 : s.day === 6 ? 1.2 : .5, memory: s.flags.copyistMemory });
+            s.flags.copyistMemory = decision.memory;
+            s.threat = Math.max(0, Math.min(100, s.threat + decision.threatDelta));
+            const path = bfs(realMap(s), s.entityX, s.entityY, decision.goalX, decision.goalY);
+            if (path.length > 1) {
+                const [x, y] = path[1], dx = x + .5 - s.entityX, dy = y + .5 - s.entityY, len = Math.hypot(dx, dy);
+                const speed = Math.min(len, decision.speed * (s.day === 6 ? .8 : s.day === 7 ? 1.05 : 1));
+                if (len > .005) {
+                    const nx = s.entityX + dx / len * speed, ny = s.entityY + dy / len * speed;
+                    if (!collision(realMap(s), nx, ny)) {
+                        s.entityX = nx;
+                        s.entityY = ny;
                     }
                 }
             }
-            else
-                s.threat = Math.max(0, s.threat - 3);
-            if (s.threat >= 66 && s.steps % 5 === 0)
-                mark('whisper', '¿TE HAS FIJADO EN LA PARED?', 'La figura repite tus pasos un instante después. No todos tus recuerdos son tuyos.');
+            if (distance(s.rx, s.ry, s.entityX, s.entityY) < .8 && !s.hidden)
+                encounter();
         }
         function move(k) {
             if (s.won)
@@ -1488,6 +1703,7 @@ const NamelessEngine = (function () {
             return true;
         }
         function startDay2() {
+            delete s.flags.copyistMemory;
             s.day = 2;
             s.mode = 'real';
             s.rx = 2.5;
@@ -1514,6 +1730,7 @@ const NamelessEngine = (function () {
             signal('sound', 'swap');
         }
         function startDay3() {
+            delete s.flags.copyistMemory;
             s.day = 3;
             s.mode = 'real';
             s.rx = 2.5;
@@ -1540,6 +1757,7 @@ const NamelessEngine = (function () {
             signal('sound', 'train');
         }
         function startDay4() {
+            delete s.flags.copyistMemory;
             s.day = 4;
             s.mode = 'real';
             s.rx = 2.5;
@@ -1566,6 +1784,7 @@ const NamelessEngine = (function () {
             signal('sound', 'hospital');
         }
         function startDay5() {
+            delete s.flags.copyistMemory;
             s.day = 5;
             s.mode = 'real';
             s.rx = 2.5;
@@ -1592,6 +1811,7 @@ const NamelessEngine = (function () {
             signal('sound', 'room');
         }
         function startDay6() {
+            delete s.flags.copyistMemory;
             s.day = 6;
             s.mode = 'real';
             s.rx = 2.5;
@@ -1618,6 +1838,7 @@ const NamelessEngine = (function () {
             signal('sound', 'furnace');
         }
         function startDay7() {
+            delete s.flags.copyistMemory;
             s.day = 7;
             s.mode = 'real';
             s.rx = 2.5;
@@ -1707,6 +1928,7 @@ const NamelessEngine = (function () {
                         signal('message', 'La grabación está encriptada. Examina el retrato del RPG antes de reproducirla.');
                     else if (!s.d7Voice) {
                         s.d7Voice = true;
+                        signal('journal', "La terminal registra a Nao y a su copia con recuerdos distintos. / La prueba de voz contiene dos respuestas diferentes a la misma pregunta. Un nombre identifica una vida; no acredita su propiedad.");
                         s.chase = true;
                         s.threat = 20;
                         signal('journal', 'Tu voz y la de tu copia se solapan en la misma grabación. La entidad solo puede repetir movimientos: no puede elegir.');
@@ -1803,6 +2025,7 @@ const NamelessEngine = (function () {
                         signal('message', 'El horno no tiene combustible. Sus instrucciones están escritas en un índice que aún no has leído.');
                     else if (!s.d6Furnace) {
                         s.d6Furnace = true;
+                        signal('journal', "Etiqueta: faltan tres minutos. Índice: las urnas guardan tiempo, no cuerpos. / El horno cuenta hacia delante. La rueda inversa devuelve un minuto por vuelta; el cero abre la compuerta.");
                         s.chase = true;
                         s.threat = 18;
                         signal('journal', 'El horno quemaba los minutos de quienes habían sido reemplazados. La Copista guardaba las horas descartadas.');
@@ -1889,6 +2112,7 @@ const NamelessEngine = (function () {
                         signal('message', 'Hay cimientos frescos y ningún rastro de demolición. Falta una dirección en el cartucho.');
                     else if (!s.d5Plot) {
                         s.d5Plot = true;
+                        signal('journal', "Libro del barrio: el portal azul queda entre la panadería y el pozo. / En el solar persisten tres sombras: horno a la izquierda, brocal a la derecha y mesa en medio.");
                         s.chase = true;
                         s.threat = 14;
                         signal('journal', 'En el solar hay una puerta sin pared. Por debajo se mueve la sombra de una persona que se parece a mí.');
@@ -1975,6 +2199,7 @@ const NamelessEngine = (function () {
                         signal('message', 'Las placas están vacías, salvo por una palabra escrita con tinta. La has visto dentro del cartucho.');
                     else if (!s.d4Xray) {
                         s.d4Xray = true;
+                        signal('journal', "La radiografía muestra tres capas: piel, hueso y una habitación vacía. / Nota de Nao: abrir desde fuera hacia dentro; nunca cortar lo que todavía recuerda.");
                         s.chase = true;
                         s.threat = 14;
                         signal('journal', 'Radiografía 000: huesos en forma de letras. El informe dice: EL PLANO ESTÁ PLEGADO.');
@@ -2061,6 +2286,7 @@ const NamelessEngine = (function () {
                         signal('message', 'El panel está apagado. Una hora parpadea al ritmo de un reloj de cartucho.');
                     else if (!s.d3Schedule) {
                         s.d3Schedule = true;
+                        signal('journal', "Billete: salida 00:13. El reloj del cartucho retrocede. / Panel: el tren anunciado como LLEGADA conduce al archivo. SALIDA devuelve al viajero.");
                         s.chase = true;
                         s.threat = 12;
                         signal('journal', 'Panel: VÍA 0 — ENTRADA SOLO DESDE EL OTRO MUNDO.');
@@ -2145,6 +2371,7 @@ const NamelessEngine = (function () {
                         signal('message', 'El interfono solo emite una nota sostenida. Una campana parece responder desde el cartucho.');
                     else if (!s.d2Frequency) {
                         s.d2Frequency = true;
+                        signal('journal', "El interfono conserva tres golpes: dos breves y uno largo. / El agua invierte los números, pero nunca el orden de los golpes.");
                         s.chase = true;
                         s.threat = 12;
                         signal('journal', 'Interfono: «La habitacion sin numero aparece al otro lado del agua».');
@@ -2176,6 +2403,37 @@ const NamelessEngine = (function () {
                 else
                     signal('message', s.chase ? 'Alguien esta arrastrando muebles en una habitacion que no existe.' : 'Hay marcas de dedos por dentro del papel pintado.');
             }
+        }
+        function puzzleView() {
+            const p = CAMPAIGN_PUZZLES.find(p => p.day === s.day);
+            if (!p || s.won || s.mode !== 'rpg' || !s[p.requires] || s[p.gate] ||
+                Math.abs(s.px - p.x) + Math.abs(s.py - p.y) > 1)
+                return null;
+            const step = s.flags['deduction' + s.day] || 0;
+            if (step >= p.answers.length)
+                return null;
+            return { title: p.title, step, total: p.answers.length, question: p.questions[step], options: p.options[step], clues: p.clues };
+        }
+        function answerPuzzle(answer) {
+            const view = puzzleView();
+            if (!view || !Number.isInteger(answer) || answer < 0 || answer >= view.options.length)
+                return false;
+            const p = CAMPAIGN_PUZZLES.find(p => p.day === s.day);
+            if (answer !== p.answers[view.step]) {
+                s.flags['deduction' + s.day] = 0;
+                signal('message', 'La copia no encaja. Revisa las dos pistas; puedes volver a intentarlo sin perder recuerdos.');
+                return false;
+            }
+            s.flags['deduction' + s.day] = view.step + 1;
+            signal('sound', 'clue');
+            if (view.step + 1 === p.answers.length) {
+                interact();
+                signal('journal', p.title + ': ' + p.scene);
+                setScene('deduction' + s.day, p.title, p.scene);
+            }
+            else
+                signal('message', 'La primera pieza encaja. Falta contrastarla con el otro mundo.');
+            return true;
         }
         function interact() {
             if (s.won) {
@@ -2224,7 +2482,7 @@ const NamelessEngine = (function () {
                         return;
                     }
                     if (s.day === 4) {
-                        signal('message', ['', 'El cirujano no tiene manos. Tiene dos hojas en blanco.', 'Encuentras una firma en tu informe médico: la escribiste antes de nacer.', 'FIN DEL DIA 4. La siguiente página está en el archivo de cenizas.'][s.endingStage]);
+                        signal('message', ['', 'El cirujano no tiene manos. Tiene dos hojas en blanco.', 'Encuentras una firma en tu informe médico: la escribiste antes de nacer.', 'FIN DEL DIA 4. La siguiente página está en la calle de los Ausentes.'][s.endingStage]);
                         return;
                     }
                     if (s.day === 3) {
@@ -2235,6 +2493,11 @@ const NamelessEngine = (function () {
                 }
                 else
                     signal('message', s.day === 7 ? 'El final está cerrado. Puedes exportar la partida o iniciar una nueva.' : 'Pulsa E para continuar.');
+                return;
+            }
+            const puzzle = puzzleView();
+            if (puzzle) {
+                signal('message', puzzle.title + ' — ' + puzzle.question);
                 return;
             }
             if (s.day === 7) {
@@ -2536,7 +2799,7 @@ const NamelessEngine = (function () {
         function load(v) { const x = normalize(v); if (!x)
             return false; s = x; events(); signal('message', 'Partida restaurada.'); return true; }
         function state() { return s; }
-        return { state, move, interact, swap, toggleLight, toggleCrouch, throwDecoy, tick, reset, load, events, signal };
+        return { state, move, interact, puzzleView, answerPuzzle, swap, toggleLight, toggleCrouch, throwDecoy, tick, reset, load, events, signal };
     }
     return { VERSION, REAL, RPG, REAL_2, RPG_2, REAL_3, RPG_3, REAL_4, RPG_4, REAL_5, RPG_5, REAL_6, RPG_6, REAL_7, RPG_7, DIRS, RPG_ITEMS, REAL_ITEMS, RPG_ITEMS_2, REAL_ITEMS_2, REAL_ITEMS_3, RPG_ITEMS_3, REAL_ITEMS_4, RPG_ITEMS_4, REAL_ITEMS_5, RPG_ITEMS_5, REAL_ITEMS_6, RPG_ITEMS_6, REAL_ITEMS_7, RPG_ITEMS_7, realMap, rpgMap, realItems, rpgItems, initial, normalize, bfs, wall, collision, distance, roomAt, objective, newGame };
 })();
@@ -4275,6 +4538,77 @@ function drawObjects(s, map, depth, now) {
     drawSignatureRoom(s, map, depth);
     drawCopist(s, map, depth, now);
 }
+// Chapter landmarks share projection and per-column wall occlusion in all backends.
+function drawCampaignLandmarks(s, map) {
+    if (s.day < 2)
+        return;
+    const ids = ['', '', 'room207', 'schedule', 'xray', 'missingHouse', 'furnace', 'originTerminal'];
+    const o = E.realItems(s).find(o => o.id === ids[s.day]);
+    if (!o)
+        return;
+    const dx = o.x - s.rx, dy = o.y - s.ry, d = Math.hypot(dx, dy);
+    if (d < .35 || d > 10)
+        return;
+    let a = Math.atan2(dx, -dy) - cameraAngle(s);
+    while (a > Math.PI)
+        a -= Math.PI * 2;
+    while (a < -Math.PI)
+        a += Math.PI * 2;
+    if (Math.abs(a) > .9)
+        return;
+    const cx = BW / 2 + Math.tan(a) * BW * .76, scale = Math.min(2.5, 1.5 / d), w = 54 * scale, h = 95 * scale;
+    const x = cx - w / 2, y = cameraHorizon(s) - h * .42;
+    scene.save();
+    scene.beginPath();
+    for (let col = Math.max(0, Math.floor(x - 8 * scale)); col < Math.min(BW, x + w + 8 * scale); col++) {
+        const ray = cast(map, s.rx, s.ry, cameraAngle(s) + Math.atan((col - BW / 2) / (BW * .76)));
+        if (ray.dist > d - .15)
+            scene.rect(col, 0, 1, BH);
+    }
+    scene.clip();
+    if (s.day === 2 || s.day === 5) {
+        rect(x, y, w, h, s.day === 5 ? '#3e6269' : '#62594b', '#a79877');
+        rect(x + 5 * scale, y + 7 * scale, w - 10 * scale, h - 10 * scale, '#152326');
+        put(x + w * .8, y + h * .6, 3 * scale, 3 * scale, '#c8b389');
+        if (s.day === 2)
+            text(s.d2Reflection ? '207' : '—', x + w * .23, y + h * .25, '#dbd1b0', Math.max(5, 9 * scale));
+        else {
+            for (let k = 0; k < 2; k++) {
+                rect(x + (10 + k * 22) * scale, y + h * .8, 12 * scale, 8 * scale, '#c9bb92');
+            }
+        }
+    }
+    else if (s.day === 3) {
+        rect(x - 8 * scale, y, w + 16 * scale, h * .65, '#172b30', '#7b9391');
+        for (let i = 0; i < 5; i++) {
+            put(x, y + (10 + i * 9) * scale, w, 2 * scale, i === 2 ? '#c3b179' : '#647b78');
+        }
+        text(s.d3Signal ? 'SALIDA' : '00:13', x + 5 * scale, y + 58 * scale, '#dbc992', Math.max(5, 8 * scale));
+        put(cx - 2 * scale, y + h * .65, 4 * scale, h * .35, '#70796d');
+    }
+    else if (s.day === 4) {
+        rect(x, y, w, h * .75, '#8dada5', '#e0dcc0');
+        for (let side = -1; side <= 1; side += 2)
+            for (let rib = 0; rib < 5; rib++)
+                rect(cx + side * (4 + rib) * scale - (side < 0 ? 14 * scale : 0), y + (19 + rib * 7) * scale, 14 * scale, 2 * scale, '#d9dfc4');
+        put(cx - scale, y + 12 * scale, 2 * scale, 49 * scale, '#ecdfbc');
+    }
+    else if (s.day === 6) {
+        rect(x, y, w, h, '#453f36', '#877c69');
+        rect(x + 7 * scale, y + 25 * scale, w - 14 * scale, h * .5, '#0b1518', '#a0977f');
+        for (let i = 0; i < 6; i++)
+            put(x + (10 + i * 7) * scale, y + 26 * scale, 2 * scale, h * .47, '#746e61');
+        put(cx - 4 * scale, y - 20 * scale, 8 * scale, 20 * scale, '#65685d');
+    }
+    else {
+        rect(x, y, w, h * .72, '#253d45', '#93aca7');
+        rect(x + 5 * scale, y + 7 * scale, w - 10 * scale, h * .48, '#102229');
+        text('NAO', x + 9 * scale, y + 24 * scale, '#b5cdc1', Math.max(5, 8 * scale));
+        text('AKI', x + 9 * scale, y + 38 * scale, '#c6ba91', Math.max(5, 8 * scale));
+        rect(x - 5 * scale, y + h * .72, w + 10 * scale, 8 * scale, '#60716b');
+    }
+    scene.restore();
+}
 function atmosphere(s, now, reduced = true) {
     const g = scene.createRadialGradient(BW * .5, BH * .51, BH * .09, BW * .5, BH * .51, BH * .83);
     g.addColorStop(0, 'rgba(0,0,0,0)');
@@ -4292,7 +4626,7 @@ function atmosphere(s, now, reduced = true) {
         scene.fillRect(0, 0, BW, BH);
     }
     // Una interfaz mínima y diegética, sin información de depuración dentro de la escena.
-    if (s.day === 1) {
+    if (s.day >= 1) {
         const prox = E.realItems(s).filter(o => Math.hypot(o.x - s.rx, o.y - s.ry) < (o.r || 1.3));
         if (prox.length) {
             rect(BW / 2 - 79, BH - 27, 158, 17, 'rgba(5,12,11,.84)', 'rgba(135,154,128,.50)');
@@ -4338,6 +4672,7 @@ function drawFull(s, now, frame) {
             scene.drawImage(background, 0, 0);
         drawObjects(s, map, backgroundDepth, now);
     }
+    drawCampaignLandmarks(s, map);
     atmosphere(s, now, true);
 }
 const BookMode = {
@@ -6209,7 +6544,36 @@ function bootGame(GraphicsBackend) {
         const [freq, duration, wave, gain] = types[cue.kind] || types.hollow;
         tone(freq, duration, wave, gain, (cue.seed % 200) / 100 - 1);
     }
+    let sessionStarted = false;
+    let puzzleSignature = '';
+    let puzzleChoice = 0, puzzlePadLatch = "";
+    function syncPuzzle() {
+        const v = game.puzzleView(), panel = $('puzzlePanel');
+        panel.hidden = !v;
+        const sig = JSON.stringify(v);
+        if (sig === puzzleSignature)
+            return;
+        puzzleSignature = sig;
+        puzzleChoice = 0;
+        if (!v)
+            return;
+        $('puzzleTitle').textContent = v.title + ' · ' + (v.step + 1) + '/' + v.total;
+        $('puzzleClues').textContent = v.clues.join(' / ');
+        $('puzzleQuestion').textContent = v.question;
+        const options = $('puzzleOptions');
+        const focused = options.contains(document.activeElement);
+        options.replaceChildren(...v.options.map((label, i) => {
+            const button = document.createElement('button');
+            button.className = 'primary';
+            button.textContent = label;
+            button.addEventListener('click', () => act(() => game.answerPuzzle(i)));
+            return button;
+        }));
+        if (focused)
+            options.firstElementChild?.focus();
+    }
     function flush() {
+        syncPuzzle();
         for (const event of game.events()) {
             if (event.kind === 'sound') {
                 sound(event.message);
@@ -6265,9 +6629,11 @@ function bootGame(GraphicsBackend) {
         $('journal').replaceChildren(...(entries.length ? entries : ['Todavía no has encontrado ninguna pista.']).map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
     }
     function autoWrite(force = false) {
+        if (!sessionStarted)
+            return;
         try {
             const state = game.state();
-            const signature = [state.day, state.mode, state.rx, state.ry, state.px, state.py, state.steps, state.endingStage, state.endingId, state.journal.length, state.d7Choice, state.crouched, state.flags.kibaDecoysUsed, state.flags.kibaDecoyStep, state.flags.kibaNorthOpen, state.flags.kibaArchiveOpen, state.flags.kibaVentUsed, state.flags.kibaHideSpot, state.flags.kibaHideAlert, state.flags.kibaFinaleStage, state.flags.kibaFinaleFailures, state.flags.kibaFinaleDone, state.hidden, state.encounter].join('|');
+            const signature = [state.day, state.mode, state.rx, state.ry, state.px, state.py, state.steps, state.endingStage, state.endingId, state.journal.length, state.d7Choice, state.crouched, state.flags.kibaDecoysUsed, state.flags.kibaDecoyStep, state.flags.kibaNorthOpen, state.flags.kibaArchiveOpen, state.flags.kibaVentUsed, state.flags.kibaHideSpot, state.flags.kibaHideAlert, state.flags.kibaFinaleStage, state.flags.kibaFinaleFailures, state.flags.kibaFinaleDone, state.hidden, state.encounter, JSON.stringify(state.flags), state.light].join('|');
             if (force || signature !== lastAutoSignature) {
                 localStorage.setItem(AUTO_KEY, JSON.stringify({ savedAt: Date.now(), state }));
                 lastAutoSignature = signature;
@@ -6291,6 +6657,7 @@ function bootGame(GraphicsBackend) {
                 notify('No hay un autoguardado válido. El progreso actual no ha cambiado.');
                 return false;
             }
+            sessionStarted = true;
             lastAutoSignature = '';
             director.clear();
             flush();
@@ -6485,10 +6852,11 @@ function bootGame(GraphicsBackend) {
                 return false;
             }
             if (game.load(JSON.parse(raw))) {
+                sessionStarted = true;
                 director.clear();
                 if (old) {
                     localStorage.setItem(KEY, JSON.stringify(game.state()));
-                    notify('Partida anterior importada a v0.9. El Día 4 está disponible tras completar el Día 3.');
+                    notify('Partida anterior recuperada. Se conserva el progreso de la campaña.');
                 }
                 else
                     notify('Partida restaurada.');
@@ -6545,6 +6913,7 @@ function bootGame(GraphicsBackend) {
             flush();
             render();
             requestAuto();
+            sessionStarted = true;
             notify('Partida importada. Pulsa Guardar para conservarla manualmente.');
             return true;
         }
@@ -6646,7 +7015,7 @@ function bootGame(GraphicsBackend) {
             webgl2 = !!sample.getContext('webgl2');
         }
         catch (e) { }
-        d.textContent = 'Versión: 0.31.0 · Cinematic Camera · Entrada: inmediata\n' + 'Renderer: ' + (gfxTag?.textContent || 'DESCONOCIDO') + '\n'
+        d.textContent = 'Versión: 0.32.0 · Cinematic Camera · Entrada: inmediata\n' + 'Renderer: ' + (gfxTag?.textContent || 'DESCONOCIDO') + '\n'
             + 'WebGL2 disponible: ' + (webgl2 ? 'SÍ' : 'NO') + '\n'
             + 'Resolución interna: ' + (game.state().mode === 'real' && !game.state().won ? '384 × 256 (192 × 256 por pantalla)' : '256 × 192') + '\n'
             + 'FPS presentación: ' + (measuredFps || 'calculando…') + ' (objetivo 30)\n'
@@ -6660,7 +7029,7 @@ function bootGame(GraphicsBackend) {
     $('brightness').addEventListener('click', () => { brightness = brightness === 'normal' ? 'alto' : 'normal'; $('brightness').textContent = 'Brillo: ' + brightness; $('brightness').setAttribute('aria-pressed', String(brightness === 'alto')); render(); });
     $('help').addEventListener('click', () => { $('helpDialog').showModal(); });
     $('helpClose').addEventListener('click', () => $('helpDialog').close());
-    $('start').addEventListener('click', () => { $('introDialog').close(); director.clear(); act(() => game.reset()); });
+    $('start').addEventListener('click', () => { sessionStarted = true; $('introDialog').close(); director.clear(); act(() => game.reset()); });
     $('continue').addEventListener('click', () => {
         $('introDialog').close();
         let savedAt = 0, manualAt = 0;
@@ -6730,6 +7099,21 @@ function bootGame(GraphicsBackend) {
             action = 'sneak';
         else if (pressed(5))
             action = 'decoy';
+        if (game.puzzleView() && ['ArrowLeft', 'ArrowRight', 'interact'].includes(action)) {
+            inputs.release('gamepad');
+            if (action !== puzzlePadLatch) {
+                const v = game.puzzleView();
+                if (action === 'interact')
+                    act(() => game.answerPuzzle(puzzleChoice));
+                else {
+                    puzzleChoice = (puzzleChoice + (action === 'ArrowRight' ? 1 : -1) + v.options.length) % v.options.length;
+                    $('puzzleOptions').children[puzzleChoice]?.focus();
+                }
+            }
+            puzzlePadLatch = action;
+            return;
+        }
+        puzzlePadLatch = '';
         if (action) {
             const first = inputs.press('gamepad', action, now);
             if (first)

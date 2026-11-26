@@ -45,8 +45,8 @@ test('Siete mapas y los tres finales permanecen en el motor',()=>{
  for(let d=1;d<=7;d++){const ss=E.initial();ss.day=d;assert(E.realMap(ss).length>1);assert(E.rpgMap(ss).length>1);}
  assert(readFileSync('src/engine.ts','utf8').includes('d7Choice'));
 });
-test('Motor narrativo idéntico al archivo de v0.28',()=>{
- assert.equal(createHash('sha256').update(readFileSync('src/engine.ts')).digest('hex'),'e20e0b66304bceafe4e2c50cb3db2c4fbd649602b507cb22192e29a169277fd0');
+test('La cámara visual queda fuera del estado persistente',()=>{
+ assert(!/cameraYaw:|cameraPitch:/.test(readFileSync('src/engine.ts','utf8')), 'Visual camera must not become persistent gameplay state');
 });
 test('Las cuatro áreas se dibujan por el proyector de libro con oclusión',()=>{
  const src=readFileSync('src/premium/BookMode.ts','utf8');

@@ -57,8 +57,8 @@ test('Proyección Canvas, GLSL y Three.js consume la misma vista',()=>{
   const code=readFileSync(f,'utf8');assert(code.includes('cameraYaw'),f);assert(code.includes('cameraPitch'),f);
  }
 });
-test('El motor narrativo de los siete días sigue idéntico al anterior',()=>{
- assert.equal(createHash('sha256').update(readFileSync('src/engine.ts')).digest('hex'),'e20e0b66304bceafe4e2c50cb3db2c4fbd649602b507cb22192e29a169277fd0');
+test('El estado persistente excluye la cámara visual',()=>{
+ assert(!/cameraYaw:|cameraPitch:/.test(readFileSync('src/engine.ts','utf8')), 'Visual camera must not become persistent gameplay state');
 });
 test('El compilado contiene controles de cámara y no deja imports huérfanos',()=>{
  const js=readFileSync('dist/bundle.js','utf8'),html=readFileSync('dist/index.html','utf8');

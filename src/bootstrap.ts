@@ -50,7 +50,28 @@ export function bootGame(GraphicsBackend) {
    const [freq,duration,wave,gain]=types[cue.kind]||types.hollow;
    tone(freq,duration,wave,gain,(cue.seed%200)/100-1);
  }
+ let sessionStarted=false;
+ let puzzleSignature='';
+ let puzzleChoice=0, puzzlePadLatch="";
+ function syncPuzzle(){
+   const v=game.puzzleView(),panel=$('puzzlePanel');
+   panel.hidden=!v;
+   const sig=JSON.stringify(v);
+   if(sig===puzzleSignature)return;
+   puzzleSignature=sig;puzzleChoice=0;
+   if(!v)return;
+   $('puzzleTitle').textContent=v.title+' · '+(v.step+1)+'/'+v.total;
+   $('puzzleClues').textContent=v.clues.join(' / ');
+   $('puzzleQuestion').textContent=v.question;
+   const options=$('puzzleOptions');const focused=options.contains(document.activeElement);
+   options.replaceChildren(...v.options.map((label,i)=>{
+     const button=document.createElement('button');button.className='primary';button.textContent=label;
+     button.addEventListener('click',()=>act(()=>game.answerPuzzle(i)));return button;
+   }));
+   if(focused)options.firstElementChild?.focus();
+ }
  function flush(){
+  syncPuzzle();
   for(const event of game.events()){
    if(event.kind==='sound'){sound(event.message);continue;}
    if(event.kind==='journal'){notify(event.message);continue;}
@@ -90,9 +111,10 @@ export function bootGame(GraphicsBackend) {
   const entries=s.journal;$('journal').replaceChildren(...(entries.length?entries:['Todavía no has encontrado ninguna pista.']).map(t=>{const li=document.createElement('li');li.textContent=t;return li;}));
  }
  function autoWrite(force=false){
+   if(!sessionStarted)return;
    try {
      const state=game.state();
-     const signature=[state.day,state.mode,state.rx,state.ry,state.px,state.py,state.steps,state.endingStage,state.endingId,state.journal.length,state.d7Choice,state.crouched,state.flags.kibaDecoysUsed,state.flags.kibaDecoyStep,state.flags.kibaNorthOpen,state.flags.kibaArchiveOpen,state.flags.kibaVentUsed,state.flags.kibaHideSpot,state.flags.kibaHideAlert,state.flags.kibaFinaleStage,state.flags.kibaFinaleFailures,state.flags.kibaFinaleDone,state.hidden,state.encounter].join('|');
+     const signature=[state.day,state.mode,state.rx,state.ry,state.px,state.py,state.steps,state.endingStage,state.endingId,state.journal.length,state.d7Choice,state.crouched,state.flags.kibaDecoysUsed,state.flags.kibaDecoyStep,state.flags.kibaNorthOpen,state.flags.kibaArchiveOpen,state.flags.kibaVentUsed,state.flags.kibaHideSpot,state.flags.kibaHideAlert,state.flags.kibaFinaleStage,state.flags.kibaFinaleFailures,state.flags.kibaFinaleDone,state.hidden,state.encounter,JSON.stringify(state.flags),state.light].join('|');
      if(force||signature!==lastAutoSignature){
        localStorage.setItem(AUTO_KEY,JSON.stringify({savedAt:Date.now(),state}));
        lastAutoSignature=signature;
@@ -111,7 +133,7 @@ export function bootGame(GraphicsBackend) {
      if(!item||typeof item.savedAt!=='number'||!item.state||!game.load(item.state)){
        notify('No hay un autoguardado válido. El progreso actual no ha cambiado.');return false;
      }
-     lastAutoSignature='';director.clear();flush();render();notify('Autoguardado restaurado (Día '+game.state().day+').');return true;
+     sessionStarted=true;lastAutoSignature='';director.clear();flush();render();notify('Autoguardado restaurado (Día '+game.state().day+').');return true;
    }catch(e){notify('El autoguardado no se puede leer. La partida actual permanece intacta.');return false;}
  }
  function act(fn){
@@ -221,8 +243,8 @@ export function bootGame(GraphicsBackend) {
  function load(){try{
     const current=localStorage.getItem(KEY), old=!current&&PREVIOUS_KEYS.map(k=>localStorage.getItem(k)).find(Boolean), raw=current||old;
     if(!raw){notify('No hay partida guardada.');return false;}
-    if(game.load(JSON.parse(raw))){director.clear();
-      if(old) {localStorage.setItem(KEY,JSON.stringify(game.state()));notify('Partida anterior importada a v0.9. El Día 4 está disponible tras completar el Día 3.');}
+    if(game.load(JSON.parse(raw))){sessionStarted=true;director.clear();
+      if(old) {localStorage.setItem(KEY,JSON.stringify(game.state()));notify('Partida anterior recuperada. Se conserva el progreso de la campaña.');}
       else notify('Partida restaurada.');
       flush();render();return true;
     }
@@ -251,7 +273,7 @@ export function bootGame(GraphicsBackend) {
      if(!game.load(data)){notify('Partida inválida o incompatible. No se ha modificado el progreso.');return false;}
      director.clear();$('omenStatus').textContent='PRESAGIO · EN ESPERA';
      flush();render();
-     requestAuto();notify('Partida importada. Pulsa Guardar para conservarla manualmente.');
+     requestAuto();sessionStarted=true;notify('Partida importada. Pulsa Guardar para conservarla manualmente.');
      return true;
    }catch(e){notify('No se pudo leer el JSON. El progreso actual permanece intacto.');return false;}
  }
@@ -287,7 +309,7 @@ export function bootGame(GraphicsBackend) {
    if(!d||$('diagnosticsPanel').hidden)return;
    let webgl2=false;
    try {const sample=document.createElement('canvas');webgl2=!!sample.getContext('webgl2');}catch(e){}
-   d.textContent='Versión: 0.31.0 · Cinematic Camera · Entrada: inmediata\n'+'Renderer: '+(gfxTag?.textContent||'DESCONOCIDO')+'\n'
+   d.textContent='Versión: 0.32.0 · Cinematic Camera · Entrada: inmediata\n'+'Renderer: '+(gfxTag?.textContent||'DESCONOCIDO')+'\n'
      +'WebGL2 disponible: '+(webgl2?'SÍ':'NO')+'\n'
      +'Resolución interna: '+(game.state().mode==='real'&&!game.state().won?'384 × 256 (192 × 256 por pantalla)':'256 × 192')+'\n'
      +'FPS presentación: '+(measuredFps||'calculando…')+' (objetivo 30)\n'
@@ -300,7 +322,7 @@ export function bootGame(GraphicsBackend) {
  $('effects').addEventListener('click',()=>{reduceEffects=!reduceEffects;$('effects').textContent='Destellos: '+(reduceEffects?'no':'sí');render();});
  $('brightness').addEventListener('click',()=>{brightness=brightness==='normal'?'alto':'normal';$('brightness').textContent='Brillo: '+brightness;$('brightness').setAttribute('aria-pressed',String(brightness==='alto'));render();});
  $('help').addEventListener('click',()=>{$('helpDialog').showModal();});$('helpClose').addEventListener('click',()=>$('helpDialog').close());
- $('start').addEventListener('click',()=>{$('introDialog').close();director.clear();act(()=>game.reset());});
+ $('start').addEventListener('click',()=>{sessionStarted=true;$('introDialog').close();director.clear();act(()=>game.reset());});
  $('continue').addEventListener('click',()=>{
    $('introDialog').close();
    let savedAt=0, manualAt=0;
@@ -336,6 +358,17 @@ export function bootGame(GraphicsBackend) {
    else if(pressed(9))action='map';
    else if(pressed(4))action='sneak';
    else if(pressed(5))action='decoy';
+   if(game.puzzleView()&&['ArrowLeft','ArrowRight','interact'].includes(action)){
+     inputs.release('gamepad');
+     if(action!==puzzlePadLatch){
+       const v=game.puzzleView();
+       if(action==='interact')act(()=>game.answerPuzzle(puzzleChoice));
+       else {puzzleChoice=(puzzleChoice+(action==='ArrowRight'?1:-1)+v.options.length)%v.options.length;
+         $('puzzleOptions').children[puzzleChoice]?.focus();}
+     }
+     puzzlePadLatch=action;return;
+   }
+   puzzlePadLatch='';
    if(action){const first=inputs.press('gamepad',action,now);if(first)dispatchInput(first);}
    else inputs.release('gamepad');
  }

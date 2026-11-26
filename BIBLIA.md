@@ -59,3 +59,6 @@ La doble pantalla permanece en el centro del diseño. El modo inmersivo debe mej
 ## Anexo v0.17 — Testimonios de Kiba (Día 1)
 
 Los cuatro documentos opcionales constituyen un pequeño sistema de narrativa ambiental: un libro de visitas firmado por el protagonista con fecha futura, el reflejo de un segundo edificio, el archivo de ausencias de Nao y una grabación de la propia voz tras una puerta soldada. Cada documento da una pista sobre la naturaleza de La Copista o su percepción. **No bloquean ninguno de los siete días.** Reuniéndolos, el Niño de Tiza revela un testimonio adicional sobre el posible destino de la protagonista. Esto no reescribe la biblia ni los tres finales: aumenta la inquietud y recompensa al jugador observador.
+
+## Ampliación v0.32
+Las deducciones profundizan en el canon: la copia de Nao puede responder de forma distinta, la casa conserva dos vidas y el nombre reconoce un derecho. Entenderlo no fuerza el final: conservar, liberar y relevar siguen siendo decisiones disponibles tras recuperar la fotografía. Los textos de resolución se encuentran en CampaignPuzzles.ts.

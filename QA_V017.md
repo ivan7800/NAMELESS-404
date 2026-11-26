@@ -1,3 +1,5 @@
+> Documento histórico. Para el estado y las instrucciones vigentes, consulta README.md y QA_V032.md.
+
 # QA comprobable — NAMELESS 404 Premium Integral v0.17
 
 **Fecha:** 29 de octubre de 2026. **Alcance:** build offline, lógica de siete días, IA, nueva exploración opcional del Día 1, interfaz Canvas 2D y servidor Linux.

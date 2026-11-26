@@ -1,4 +1,5 @@
 // @ts-nocheck
+import {CAMPAIGN_PUZZLES} from "./premium/CampaignPuzzles.js";
 import {decideCopyist} from "./premium/CopyistBrain.js";
 import {floorSurface,footstepNoise,decoyDestination,validNoiseMarker} from "./premium/KibaStealth.js";
 import {nearestEvidence,nextChaseBeat,CHASE_BEATS} from "./premium/DayOneStory.js";
@@ -397,6 +398,9 @@ export const NamelessEngine = (function () {
   }
   function normalize(v) {
     if(!v||typeof v!=='object'||![4,5,6,7,8,9,10,11,12,13,14,VERSION].includes(v.version)) return null;
+    // Validate before map access; clone so rejected/imported data never aliases the caller.
+    if(!v.flags||typeof v.flags!=='object'||Array.isArray(v.flags))return null;
+    try { v=JSON.parse(JSON.stringify(v)); } catch { return null; }
     const z=initial();
     for(let k of Object.keys(z)) if(k in v) z[k]=v[k];
     z.version=VERSION; // migracion validada desde v0.4; nuevos enigmas sin completar
@@ -442,6 +446,12 @@ export const NamelessEngine = (function () {
     if(z.day!==1){for(const key of ['kibaNorthOpen','kibaArchiveOpen','kibaVentUsed'])delete z.flags[key];}
     if(z.flags.copyistMemory){const m=z.flags.copyistMemory;if(!m||!Number.isFinite(m.x)||!Number.isFinite(m.y)||!Number.isInteger(m.lastSeenStep)||!['hunt','investigate','search'].includes(m.phase)||wall(realMap(z),m.x,m.y))delete z.flags.copyistMemory;}
     sanitizeFinale(z.flags,z.day,z.key,z.tape,z.steps);
+    for(const puzzle of CAMPAIGN_PUZZLES){
+      const key='deduction'+puzzle.day;
+      const progress=z.flags[key];
+      z.flags[key]=z[puzzle.gate]?puzzle.answers.length:
+        Number.isInteger(progress)&&progress>=0&&progress<=puzzle.answers.length?progress:0;
+    }
     z.room=roomAt(z.rx,z.ry,z.day);
     return z;
   }
@@ -496,7 +506,7 @@ export const NamelessEngine = (function () {
         signal('sound','finaleFail');
       }
       s.rx=2.5; s.ry=2.5; s.dir=1; s.hidden=false; s.room=roomAt(s.rx,s.ry,s.day);
-      s.entityX=13.5; s.entityY=11.5; s.threat=23; s.encounter++;delete s.flags.copyistMemory;delete s.flags.kibaDecoy;delete s.flags.kibaHideSpot;delete s.flags.kibaHideAlert;s.crouched=false;
+      s.entityX=13.5; s.entityY=s.day===7?4.5:11.5; s.threat=23; s.encounter++;delete s.flags.copyistMemory;delete s.flags.kibaDecoy;delete s.flags.kibaHideSpot;delete s.flags.kibaHideAlert;s.crouched=false;
       mark('caught-'+s.encounter,'NO DEBERÍAS ESTAR AQUÍ','La Copista ha copiado tu último movimiento. Despiertas al principio del pasillo.');
       signal('sound','caught');
     }
@@ -541,23 +551,24 @@ export const NamelessEngine = (function () {
           mark('copyist-lost','SE HA DETENIDO','La Copista gira hacia el lugar donde te vio por última vez. No sabe en qué habitación estás.');
         return;
       }
-      if(s.hidden){s.threat=Math.max(0,s.threat-16);return;}
+      // Later chapters use sight and remembered sound, never omniscient tracking.
       const d=distance(s.rx,s.ry,s.entityX,s.entityY);
-      if(d<.8){encounter();return;}
-      if(d<11) {
-        s.threat=Math.min(100,s.threat+Math.max(4,14-d));
-        const path=bfs(realMap(s),s.entityX,s.entityY,s.rx,s.ry);
-        if(path.length>1) {
-          let target=path[1], xx=target[0]+.5,yy=target[1]+.5, dx=xx-s.entityX,dy=yy-s.entityY,l=Math.hypot(dx,dy);
-          const speed=.31;
-          if(l>.005) {
-            let nx=s.entityX+dx/l*Math.min(l,speed),ny=s.entityY+dy/l*Math.min(l,speed);
-            if(!collision(realMap(s),nx,ny)){s.entityX=nx;s.entityY=ny;}
-          }
-        }
-      } else s.threat=Math.max(0,s.threat-3);
-      if(s.threat>=66&&s.steps%5===0)mark('whisper','¿TE HAS FIJADO EN LA PARED?','La figura repite tus pasos un instante después. No todos tus recuerdos son tuyos.');
+      if(d<.8&&!s.hidden){encounter();return;}
+      const decision=decideCopyist({playerX:s.rx,playerY:s.ry,entityX:s.entityX,entityY:s.entityY,
+        light:s.light,hidden:s.hidden,steps:s.steps,visible:lineOfSight(s.entityX,s.entityY,s.rx,s.ry),
+        noiseLevel:s.day===3?1.5:s.day===6?1.2:.5,memory:s.flags.copyistMemory});
+      s.flags.copyistMemory=decision.memory;
+      s.threat=Math.max(0,Math.min(100,s.threat+decision.threatDelta));
+      const path=bfs(realMap(s),s.entityX,s.entityY,decision.goalX,decision.goalY);
+      if(path.length>1){
+        const [x,y]=path[1],dx=x+.5-s.entityX,dy=y+.5-s.entityY,len=Math.hypot(dx,dy);
+        const speed=Math.min(len,decision.speed*(s.day===6?.8:s.day===7?1.05:1));
+        if(len>.005){const nx=s.entityX+dx/len*speed,ny=s.entityY+dy/len*speed;
+          if(!collision(realMap(s),nx,ny)){s.entityX=nx;s.entityY=ny;}}
+      }
+      if(distance(s.rx,s.ry,s.entityX,s.entityY)<.8&&!s.hidden)encounter();
     }
+
     function move(k) {
       if(s.won)return false;
       if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k))return false;
@@ -640,6 +651,7 @@ export const NamelessEngine = (function () {
       return true;
     }
     function startDay2(){
+      delete s.flags.copyistMemory;
       s.day=2;s.mode='real';s.rx=2.5;s.ry=2.5;s.dir=1;s.px=1;s.py=1;
       s.chase=false;s.hidden=false;s.crouched=false;s.threat=0;s.entityX=13.5;s.entityY=11.5;
       s.won=false;s.endingStage=0;s.room=roomAt(s.rx,s.ry,2);
@@ -649,6 +661,7 @@ export const NamelessEngine = (function () {
       signal('sound','swap');
     }
     function startDay3(){
+      delete s.flags.copyistMemory;
       s.day=3;s.mode='real';s.rx=2.5;s.ry=2.5;s.dir=1;s.px=1;s.py=1;
       s.chase=false;s.hidden=false;s.crouched=false;s.threat=0;s.entityX=13.5;s.entityY=11.5;
       s.won=false;s.endingStage=0;s.room=roomAt(s.rx,s.ry,3);
@@ -658,6 +671,7 @@ export const NamelessEngine = (function () {
       signal('sound','train');
     }
     function startDay4(){
+      delete s.flags.copyistMemory;
       s.day=4;s.mode='real';s.rx=2.5;s.ry=2.5;s.dir=1;s.px=1;s.py=1;
       s.chase=false;s.hidden=false;s.crouched=false;s.threat=0;s.entityX=13.5;s.entityY=11.5;
       s.won=false;s.endingStage=0;s.room=roomAt(s.rx,s.ry,4);
@@ -667,6 +681,7 @@ export const NamelessEngine = (function () {
       signal('sound','hospital');
     }
     function startDay5(){
+      delete s.flags.copyistMemory;
       s.day=5;s.mode='real';s.rx=2.5;s.ry=2.5;s.dir=1;s.px=1;s.py=1;
       s.chase=false;s.hidden=false;s.crouched=false;s.threat=0;s.entityX=13.5;s.entityY=11.5;
       s.won=false;s.endingStage=0;s.room=roomAt(s.rx,s.ry,5);
@@ -676,6 +691,7 @@ export const NamelessEngine = (function () {
       signal('sound','room');
     }
     function startDay6(){
+      delete s.flags.copyistMemory;
       s.day=6;s.mode='real';s.rx=2.5;s.ry=2.5;s.dir=1;s.px=1;s.py=1;
       s.chase=false;s.hidden=false;s.crouched=false;s.threat=0;s.entityX=13.5;s.entityY=4.5;
       s.won=false;s.endingStage=0;s.room=roomAt(s.rx,s.ry,6);
@@ -685,6 +701,7 @@ export const NamelessEngine = (function () {
       signal('sound','furnace');
     }
     function startDay7(){
+      delete s.flags.copyistMemory;
       s.day=7;s.mode='real';s.rx=2.5;s.ry=2.5;s.dir=1;s.px=1;s.py=1;
       s.chase=false;s.hidden=false;s.crouched=false;s.threat=0;s.entityX=13.5;s.entityY=4.5;
       s.won=false;s.endingStage=0;s.room=roomAt(s.rx,s.ry,7);
@@ -718,7 +735,7 @@ export const NamelessEngine = (function () {
           else signal('message','La terminal termina con una frase tachada: NINGUNA COPIA DEBERÍA SUFRIR POR SER COPIA.');
         }else if(close(12.5,3.5,1.4)){
           if(!s.d7Portrait)signal('message','La grabación está encriptada. Examina el retrato del RPG antes de reproducirla.');
-          else if(!s.d7Voice){s.d7Voice=true;s.chase=true;s.threat=20;signal('journal','Tu voz y la de tu copia se solapan en la misma grabación. La entidad solo puede repetir movimientos: no puede elegir.');setScene('d7voice','DOS VOCES, UNA BOCA','La voz de Nao revela que la Copista no nació malvada. Fue la suma de recuerdos rechazados. Detrás de ti se oye tu propia voz contando hasta siete.');signal('sound','intercom');}
+          else if(!s.d7Voice){s.d7Voice=true;signal('journal',"La terminal registra a Nao y a su copia con recuerdos distintos. / La prueba de voz contiene dos respuestas diferentes a la misma pregunta. Un nombre identifica una vida; no acredita su propiedad.");s.chase=true;s.threat=20;signal('journal','Tu voz y la de tu copia se solapan en la misma grabación. La entidad solo puede repetir movimientos: no puede elegir.');setScene('d7voice','DOS VOCES, UNA BOCA','La voz de Nao revela que la Copista no nació malvada. Fue la suma de recuerdos rechazados. Detrás de ti se oye tu propia voz contando hasta siete.');signal('sound','intercom');}
           else signal('message','En la cinta, alguien responde a preguntas que todavía no has formulado.');
         }else if(close(11.5,10.5,1.4)){
           if(!s.d7Name)signal('message','La cámara está al otro lado de un muro. Solo el nombre del cartucho puede abrirla.');
@@ -757,7 +774,7 @@ export const NamelessEngine = (function () {
           else signal('message','La urna pesa exactamente lo mismo estando abierta o cerrada.');
         }else if(close(12.5,3.5,1.4)){
           if(!s.d6Index)signal('message','El horno no tiene combustible. Sus instrucciones están escritas en un índice que aún no has leído.');
-          else if(!s.d6Furnace){s.d6Furnace=true;s.chase=true;s.threat=18;signal('journal','El horno quemaba los minutos de quienes habían sido reemplazados. La Copista guardaba las horas descartadas.');setScene('d6furnace','EL HORNO SIN FUEGO','El interior está frío. Oyes tu voz de niño contando hasta siete. Algo arrastra un saco de cenizas por el pasillo.');signal('sound','furnace');}
+          else if(!s.d6Furnace){s.d6Furnace=true;signal('journal',"Etiqueta: faltan tres minutos. Índice: las urnas guardan tiempo, no cuerpos. / El horno cuenta hacia delante. La rueda inversa devuelve un minuto por vuelta; el cero abre la compuerta.");s.chase=true;s.threat=18;signal('journal','El horno quemaba los minutos de quienes habían sido reemplazados. La Copista guardaba las horas descartadas.');setScene('d6furnace','EL HORNO SIN FUEGO','El interior está frío. Oyes tu voz de niño contando hasta siete. Algo arrastra un saco de cenizas por el pasillo.');signal('sound','furnace');}
           else signal('message','Dentro del horno, una fotografía se revela y vuelve a ennegrecerse a cada segundo.');
         }else if(close(11.5,10.5,1.4)){
           if(!s.d6Vent)signal('message','El archivo de negativos está tras una compuerta sellada. La rueda del RPG puede abrirla.');
@@ -789,7 +806,7 @@ export const NamelessEngine = (function () {
           else signal('message','La placa señala un portal sin edificio.');
         }else if(close(12.5,3.5,1.45)){
           if(!s.d5Address)signal('message','Hay cimientos frescos y ningún rastro de demolición. Falta una dirección en el cartucho.');
-          else if(!s.d5Plot){s.d5Plot=true;s.chase=true;s.threat=14;signal('journal','En el solar hay una puerta sin pared. Por debajo se mueve la sombra de una persona que se parece a mí.');setScene('d5plot','UN SOLAR HABITADO','Escuchas platos, una radio y voces familiares bajo un terreno vacío. Algo cruza delante de la linterna.');signal('sound','intercom');}
+          else if(!s.d5Plot){s.d5Plot=true;signal('journal',"Libro del barrio: el portal azul queda entre la panadería y el pozo. / En el solar persisten tres sombras: horno a la izquierda, brocal a la derecha y mesa en medio.");s.chase=true;s.threat=14;signal('journal','En el solar hay una puerta sin pared. Por debajo se mueve la sombra de una persona que se parece a mí.');setScene('d5plot','UN SOLAR HABITADO','Escuchas platos, una radio y voces familiares bajo un terreno vacío. Algo cruza delante de la linterna.');signal('sound','intercom');}
           else signal('message','El solar tiene ventanas. Solo se ven reflejadas en los charcos.');
         }else if(close(11.5,10.5,1.45)){
           if(!s.d5Street)signal('message','Donde debería estar la casa hay un muro. Su contorno está dibujado dentro del RPG.');
@@ -821,7 +838,7 @@ export const NamelessEngine = (function () {
           else signal('message','El expediente tiene una nueva página cada vez que lo cierras.');
         }else if(close(12.5,3.5,1.4)){
           if(!s.d4Ledger)signal('message','Las placas están vacías, salvo por una palabra escrita con tinta. La has visto dentro del cartucho.');
-          else if(!s.d4Xray){s.d4Xray=true;s.chase=true;s.threat=14;signal('journal','Radiografía 000: huesos en forma de letras. El informe dice: EL PLANO ESTÁ PLEGADO.');setScene('d4xray','UN CUERPO ESCRITO','La placa muestra tu esqueleto compuesto por páginas. Algo arrastra una camilla por el pasillo.');signal('sound','xray');}
+          else if(!s.d4Xray){s.d4Xray=true;signal('journal',"La radiografía muestra tres capas: piel, hueso y una habitación vacía. / Nota de Nao: abrir desde fuera hacia dentro; nunca cortar lo que todavía recuerda.");s.chase=true;s.threat=14;signal('journal','Radiografía 000: huesos en forma de letras. El informe dice: EL PLANO ESTÁ PLEGADO.');setScene('d4xray','UN CUERPO ESCRITO','La placa muestra tu esqueleto compuesto por páginas. Algo arrastra una camilla por el pasillo.');signal('sound','xray');}
           else signal('message','Las placas muestran a la misma persona en distintas edades. Ninguna tiene rostro.');
         }else if(close(11.5,10.5,1.4)){
           if(!s.d4Fold)signal('message','El quirófano cero está detrás de una pared sin puerta. El plano del juego puede cambiarla.');
@@ -853,7 +870,7 @@ export const NamelessEngine = (function () {
           else signal('message','En el billete se han borrado todas las estaciones salvo una.');
         }else if(close(12.5,4.5,1.4)){
           if(!s.d3Clock)signal('message','El panel está apagado. Una hora parpadea al ritmo de un reloj de cartucho.');
-          else if(!s.d3Schedule){s.d3Schedule=true;s.chase=true;s.threat=12;signal('journal','Panel: VÍA 0 — ENTRADA SOLO DESDE EL OTRO MUNDO.');setScene('d3board','LLEGADA RETRASADA','En el panel aparece TU NOMBRE. De repente, alguien anuncia tu llegada por los altavoces.');signal('sound','train');}
+          else if(!s.d3Schedule){s.d3Schedule=true;signal('journal',"Billete: salida 00:13. El reloj del cartucho retrocede. / Panel: el tren anunciado como LLEGADA conduce al archivo. SALIDA devuelve al viajero.");s.chase=true;s.threat=12;signal('journal','Panel: VÍA 0 — ENTRADA SOLO DESDE EL OTRO MUNDO.');setScene('d3board','LLEGADA RETRASADA','En el panel aparece TU NOMBRE. De repente, alguien anuncia tu llegada por los altavoces.');signal('sound','train');}
           else signal('message','El panel señala hacia una pared donde debería haber una escalera.');
         }else if(close(10.5,10.5,1.4)){
           if(!s.d3Signal)signal('message','La cabina está tapiada. Los planos no incluyen la vía cero.');
@@ -884,7 +901,7 @@ export const NamelessEngine = (function () {
           else signal('message','Los nombres de todas las paginas terminan ahora con tus iniciales.');
         }else if(close(12.5,3.5,1.35)){
           if(!s.d2Bell)signal('message','El interfono solo emite una nota sostenida. Una campana parece responder desde el cartucho.');
-          else if(!s.d2Frequency){s.d2Frequency=true;s.chase=true;s.threat=12;signal('journal','Interfono: «La habitacion sin numero aparece al otro lado del agua».');setScene('d2intercom','LA VOZ DETRAS DEL MURO','Una voz identica a la de Nao pronuncia tu nombre al reves. Del otro lado alguien empieza a caminar.');signal('sound','intercom');}
+          else if(!s.d2Frequency){s.d2Frequency=true;signal('journal',"El interfono conserva tres golpes: dos breves y uno largo. / El agua invierte los números, pero nunca el orden de los golpes.");s.chase=true;s.threat=12;signal('journal','Interfono: «La habitacion sin numero aparece al otro lado del agua».');setScene('d2intercom','LA VOZ DETRAS DEL MURO','Una voz identica a la de Nao pronuncia tu nombre al reves. Del otro lado alguien empieza a caminar.');signal('sound','intercom');}
           else signal('message','El interfono transmite los pasos de otra persona que va un segundo por delante.');
         }else if(close(11.5,9.5,1.3)){
           if(!s.d2Reflection)signal('message','La habitacion carece de numero. Solo el cartucho puede decirte lo que falta.');
@@ -894,6 +911,29 @@ export const NamelessEngine = (function () {
           s.hidden=!s.hidden;s.threat=Math.max(0,s.threat-40);signal('message',s.hidden?'Te escondes tras un biombo. Los pasos se detienen al otro lado.':'Sales del biombo. La residencia esta demasiado silenciosa.');signal('sound','hide');
         }else signal('message',s.chase?'Alguien esta arrastrando muebles en una habitacion que no existe.':'Hay marcas de dedos por dentro del papel pintado.');
       }
+    }
+    function puzzleView(){
+      const p=CAMPAIGN_PUZZLES.find(p=>p.day===s.day);
+      if(!p||s.won||s.mode!=='rpg'||!s[p.requires]||s[p.gate]||
+         Math.abs(s.px-p.x)+Math.abs(s.py-p.y)>1)return null;
+      const step=s.flags['deduction'+s.day]||0;
+      if(step>=p.answers.length)return null;
+      return {title:p.title,step,total:p.answers.length,question:p.questions[step],options:p.options[step],clues:p.clues};
+    }
+    function answerPuzzle(answer){
+      const view=puzzleView();
+      if(!view||!Number.isInteger(answer)||answer<0||answer>=view.options.length)return false;
+      const p=CAMPAIGN_PUZZLES.find(p=>p.day===s.day);
+      if(answer!==p.answers[view.step]){
+        s.flags['deduction'+s.day]=0;
+        signal('message','La copia no encaja. Revisa las dos pistas; puedes volver a intentarlo sin perder recuerdos.');return false;
+      }
+      s.flags['deduction'+s.day]=view.step+1;
+      signal('sound','clue');
+      if(view.step+1===p.answers.length){
+        interact();signal('journal',p.title+': '+p.scene);setScene('deduction'+s.day,p.title,p.scene);
+      }else signal('message','La primera pieza encaja. Falta contrastarla con el otro mundo.');
+      return true;
     }
     function interact() {
       if(s.won){
@@ -911,12 +951,14 @@ export const NamelessEngine = (function () {
             signal('message',endings[s.endingStage]||'FIN.');return;
           }
           if(s.day===5){signal('message',['','La puerta da a un comedor donde alguien acaba de levantarse.','En la mesa hay cinco fotografías. En todas falta la misma persona.','FIN DEL DIA 5. El siguiente archivo es el depósito de cenizas.'][s.endingStage]);return;}
-          if(s.day===4){signal('message',['','El cirujano no tiene manos. Tiene dos hojas en blanco.','Encuentras una firma en tu informe médico: la escribiste antes de nacer.','FIN DEL DIA 4. La siguiente página está en el archivo de cenizas.'][s.endingStage]);return;}
+          if(s.day===4){signal('message',['','El cirujano no tiene manos. Tiene dos hojas en blanco.','Encuentras una firma en tu informe médico: la escribiste antes de nacer.','FIN DEL DIA 4. La siguiente página está en la calle de los Ausentes.'][s.endingStage]);return;}
           if(s.day===3){signal('message',['','En el andén vacío, todos los asientos llevan tu nombre.','El conductor te devuelve una fotografía donde aún no apareces.','FIN DEL DIA 3. La próxima parada es el hospital de papel.'][s.endingStage]);return;}
           signal('message',['','La fotografia ahora muestra una silla ocupada por tu sombra.','La voz de Nao llega desde el otro lado de la pantalla.','DIA 1 COMPLETADO. Las preguntas siguen abiertas.'][s.endingStage]);
         } else signal('message',s.day===7?'El final está cerrado. Puedes exportar la partida o iniciar una nueva.':'Pulsa E para continuar.');
         return;
       }
+      const puzzle=puzzleView();
+      if(puzzle){signal('message',puzzle.title+' — '+puzzle.question);return;}
       if(s.day===7){interactDay7();return;}
       if(s.day===6){interactDay6();return;}
       if(s.day===5){interactDay5();return;}
@@ -1060,7 +1102,7 @@ export const NamelessEngine = (function () {
     function reset(){s=initial();events();signal('message','Comienza el Día 1. Busca una pista en el cartucho.');}
     function load(v){const x=normalize(v);if(!x)return false;s=x;events();signal('message','Partida restaurada.');return true;}
     function state(){return s;}
-    return {state,move,interact,swap,toggleLight,toggleCrouch,throwDecoy,tick,reset,load,events,signal};
+    return {state,move,interact,puzzleView,answerPuzzle,swap,toggleLight,toggleCrouch,throwDecoy,tick,reset,load,events,signal};
   }
   return {VERSION, REAL, RPG, REAL_2, RPG_2, REAL_3, RPG_3, REAL_4, RPG_4, REAL_5, RPG_5, REAL_6, RPG_6, REAL_7, RPG_7, DIRS, RPG_ITEMS, REAL_ITEMS, RPG_ITEMS_2, REAL_ITEMS_2, REAL_ITEMS_3, RPG_ITEMS_3, REAL_ITEMS_4, RPG_ITEMS_4, REAL_ITEMS_5, RPG_ITEMS_5, REAL_ITEMS_6, RPG_ITEMS_6, REAL_ITEMS_7, RPG_ITEMS_7, realMap, rpgMap, realItems, rpgItems, initial, normalize, bfs, wall, collision, distance, roomAt, objective, newGame};
 })();

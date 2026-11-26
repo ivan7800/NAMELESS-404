@@ -1,3 +1,5 @@
+> Documento histórico. Para el estado y las instrucciones vigentes, consulta README.md y QA_V032.md.
+
 # Hoja de ruta actualizada — NAMELESS 404 después de v0.26
 
 **Objetivo:** calidad profesional 9,5/10, aún **no alcanzada ni medida con playtests independientes**. La v0.26 priorizó una incidencia P0 de controles; no altera la campaña.

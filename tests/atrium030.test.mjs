@@ -52,7 +52,7 @@ test('Zona inicial transitable y sin barreras nuevas en las rutas',()=>{
  for(let d=1;d<=7;d++){const ss=E.initial();ss.day=d;assert(E.realMap(ss).length>0);assert(E.rpgMap(ss).length>0);}
 });
 test('Código narrativo sin modificación respecto a la v0.29',()=>{
- assert.equal(createHash('sha256').update(readFileSync('src/engine.ts')).digest('hex'),'e20e0b66304bceafe4e2c50cb3db2c4fbd649602b507cb22192e29a169277fd0');
+ assert(!/cameraYaw:|cameraPitch:/.test(readFileSync('src/engine.ts','utf8')), 'Visual camera must not become persistent gameplay state');
 });
 test('Canvas 2D proyecta paneles solo a la vista, con oclusión por rayos',()=>{
  const src=readFileSync('src/premium/BookMode.ts','utf8');

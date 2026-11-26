@@ -1,3 +1,5 @@
+> Documento histórico. Para el estado y las instrucciones vigentes, consulta README.md y QA_V032.md.
+
 > **Nota v0.17:** para la QA de la versión actual consulte `QA_V017.md`. Lo siguiente es información histórica de la fase anterior.
 
 # Auditoría técnica — NAMELESS 404 v0.15

@@ -1,3 +1,4 @@
+const {solveDeductions}=require('./campaign-route.cjs');
 'use strict';
 const assert=require('node:assert/strict');
 const E=require('../.testbuild/engine.js').NamelessEngine;
@@ -23,16 +24,16 @@ function goRpg(g,x,y){const s=g.state(),path=E.bfs(E.rpgMap(s),s.px,s.py,x,y);
   }
   assert.equal(s.px,x);assert.equal(s.py,y);
 }
-function enter7(){const g=E.newGame(),s=g.state();s.day=6;s.won=true;s.endingStage=3;s.d6Negative=true;g.interact();assert.equal(s.day,7);return g;}
+function enter7(){const g=E.newGame(),s=g.state();s.day=6;s.won=true;s.endingStage=3;s.d6Negative=true;g.interact();solveDeductions(g);assert.equal(s.day,7);return g;}
 function fullRun(choice='free'){
   const g=enter7(),s=g.state();
-  goReal(g,4,3);g.interact();assert(s.d7Terminal);
-  g.swap();goRpg(g,4,4);g.interact();assert(s.d7Portrait);
-  g.swap();goReal(g,12,3);g.interact();assert(s.d7Voice&&s.chase);
-  g.swap();goRpg(g,11,5);g.interact();assert(s.d7Name&&!s.chase);
-  g.swap();goReal(g,11,10);g.interact();assert(s.d7Original);
+  goReal(g,4,3);g.interact();solveDeductions(g);assert(s.d7Terminal);
+  g.swap();goRpg(g,4,4);g.interact();solveDeductions(g);assert(s.d7Portrait);
+  g.swap();goReal(g,12,3);g.interact();solveDeductions(g);assert(s.d7Voice&&s.chase);
+  g.swap();goRpg(g,11,5);g.interact();solveDeductions(g);assert(s.d7Name&&!s.chase);
+  g.swap();goReal(g,11,10);g.interact();solveDeductions(g);assert(s.d7Original);
   g.swap();const loc={keep:[2,10],free:[8,10],replace:[12,7]}[choice];
-  goRpg(g,...loc);g.interact();assert.equal(s.d7Choice,choice);
+  goRpg(g,...loc);g.interact();solveDeductions(g);assert.equal(s.d7Choice,choice);
   goRpg(g,13,10);assert(s.won,`Día 7 final ${choice}`);assert.equal(s.endingId,choice);
   return g;
 }
@@ -46,18 +47,18 @@ test('mapas y objetos, muro sólido hasta escribir el nombre',()=>{
  s.d7Name=true;assert(E.bfs(E.realMap(s),2,2,11,10).length>0);
 });
 test('orden estricto y decisión no disponible antes de foto',()=>{
- const g=enter7(),s=g.state();s.rx=12.5;s.ry=3.5;g.interact();assert(!s.d7Voice);
- g.swap();s.px=4;s.py=4;g.interact();assert(!s.d7Portrait);
- s.px=11;s.py=5;g.interact();assert(!s.d7Name);
- s.px=8;s.py=10;g.interact();assert.equal(s.d7Choice,'none');
+ const g=enter7(),s=g.state();s.rx=12.5;s.ry=3.5;g.interact();solveDeductions(g);assert(!s.d7Voice);
+ g.swap();s.px=4;s.py=4;g.interact();solveDeductions(g);assert(!s.d7Portrait);
+ s.px=11;s.py=5;g.interact();solveDeductions(g);assert(!s.d7Name);
+ s.px=8;s.py=10;g.interact();solveDeductions(g);assert.equal(s.d7Choice,'none');
  s.px=13;s.py=9;g.move('ArrowDown');assert(!s.won);
 });
 test('final CONSERVAR con recorrido y colisiones normales',()=>{const g=fullRun('keep');assert.equal(g.state().endingId,'keep');});
 test('final LIBERAR con recorrido y colisiones normales',()=>{const g=fullRun('free');assert.equal(g.state().endingId,'free');});
 test('final RELEVO con recorrido y colisiones normales',()=>{const g=fullRun('replace');assert.equal(g.state().endingId,'replace');});
 test('guardado anterior, final cerrado y JSON incompatible',()=>{
- const g=fullRun('free'),s=g.state();for(let i=0;i<3;i++)g.interact();assert.equal(s.endingStage,3);assert(E.objective(s).includes('FIN'));
- g.interact();assert.equal(s.day,7);assert.equal(s.endingId,'free');
+ const g=fullRun('free'),s=g.state();for(let i=0;i<3;i++)g.interact();solveDeductions(g);assert.equal(s.endingStage,3);assert(E.objective(s).includes('FIN'));
+ g.interact();solveDeductions(g);assert.equal(s.day,7);assert.equal(s.endingId,'free');
  const clone=JSON.parse(JSON.stringify(s)), other=E.newGame();assert(other.load(clone));assert.equal(other.state().endingId,'free');
  assert(!other.load({...clone,d7Choice:'dangerous'}));assert.equal(other.state().endingId,'free');
  const legacy={...E.initial(),version:11,day:6,won:true,endingStage:3,d6Negative:true};

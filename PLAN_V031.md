@@ -1,3 +1,5 @@
+> Documento histórico. Para el estado y las instrucciones vigentes, consulta README.md y QA_V032.md.
+
 # Camino hacia la calidad excepcional — próximos hitos
 
 **No se ha alcanzado todavía el 9,5/10.** La v0.31 resuelve un síntoma importante —saltos bruscos de cámara— pero no sustituye una reconstrucción gráfica de la campaña.

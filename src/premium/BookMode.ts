@@ -393,6 +393,52 @@ function drawObjects(s:GameState,map:string[],depth:Float32Array,now:number){
   drawSignatureRoom(s,map,depth);
   drawCopist(s,map,depth,now);
 }
+// Chapter landmarks share projection and per-column wall occlusion in all backends.
+function drawCampaignLandmarks(s:GameState,map:string[]){
+  if(s.day<2)return;
+  const ids=['','', 'room207','schedule','xray','missingHouse','furnace','originTerminal'];
+  const o=E.realItems(s).find(o=>o.id===ids[s.day]);if(!o)return;
+  const dx=o.x-s.rx,dy=o.y-s.ry,d=Math.hypot(dx,dy);
+  if(d<.35||d>10)return;
+  let a=Math.atan2(dx,-dy)-cameraAngle(s);
+  while(a>Math.PI)a-=Math.PI*2;while(a< -Math.PI)a+=Math.PI*2;
+  if(Math.abs(a)>.9)return;
+  const cx=BW/2+Math.tan(a)*BW*.76,scale=Math.min(2.5,1.5/d),w=54*scale,h=95*scale;
+  const x=cx-w/2,y=cameraHorizon(s)-h*.42;
+  scene.save();scene.beginPath();
+  for(let col=Math.max(0,Math.floor(x-8*scale));col<Math.min(BW,x+w+8*scale);col++){
+    const ray=cast(map,s.rx,s.ry,cameraAngle(s)+Math.atan((col-BW/2)/(BW*.76)));
+    if(ray.dist>d-.15)scene.rect(col,0,1,BH);
+  }
+  scene.clip();
+  if(s.day===2||s.day===5){
+    rect(x,y,w,h,s.day===5?'#3e6269':'#62594b','#a79877');
+    rect(x+5*scale,y+7*scale,w-10*scale,h-10*scale,'#152326');
+    put(x+w*.8,y+h*.6,3*scale,3*scale,'#c8b389');
+    if(s.day===2)text(s.d2Reflection?'207':'—',x+w*.23,y+h*.25,'#dbd1b0',Math.max(5,9*scale));
+    else {for(let k=0;k<2;k++){rect(x+(10+k*22)*scale,y+h*.8,12*scale,8*scale,'#c9bb92');}}
+  }else if(s.day===3){
+    rect(x-8*scale,y,w+16*scale,h*.65,'#172b30','#7b9391');
+    for(let i=0;i<5;i++){put(x,y+(10+i*9)*scale,w,2*scale,i===2?'#c3b179':'#647b78');}
+    text(s.d3Signal?'SALIDA':'00:13',x+5*scale,y+58*scale,'#dbc992',Math.max(5,8*scale));
+    put(cx-2*scale,y+h*.65,4*scale,h*.35,'#70796d');
+  }else if(s.day===4){
+    rect(x,y,w,h*.75,'#8dada5','#e0dcc0');
+    for(let side=-1;side<=1;side+=2)for(let rib=0;rib<5;rib++)
+      rect(cx+side*(4+rib)*scale-(side<0?14*scale:0),y+(19+rib*7)*scale,14*scale,2*scale,'#d9dfc4');
+    put(cx-scale,y+12*scale,2*scale,49*scale,'#ecdfbc');
+  }else if(s.day===6){
+    rect(x,y,w,h,'#453f36','#877c69');rect(x+7*scale,y+25*scale,w-14*scale,h*.5,'#0b1518','#a0977f');
+    for(let i=0;i<6;i++)put(x+(10+i*7)*scale,y+26*scale,2*scale,h*.47,'#746e61');
+    put(cx-4*scale,y-20*scale,8*scale,20*scale,'#65685d');
+  }else{
+    rect(x,y,w,h*.72,'#253d45','#93aca7');rect(x+5*scale,y+7*scale,w-10*scale,h*.48,'#102229');
+    text('NAO',x+9*scale,y+24*scale,'#b5cdc1',Math.max(5,8*scale));
+    text('AKI',x+9*scale,y+38*scale,'#c6ba91',Math.max(5,8*scale));
+    rect(x-5*scale,y+h*.72,w+10*scale,8*scale,'#60716b');
+  }
+  scene.restore();
+}
 function atmosphere(s:GameState,now:number,reduced=true){
   const g=scene.createRadialGradient(BW*.5,BH*.51,BH*.09,BW*.5,BH*.51,BH*.83);
   g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.57,'rgba(4,6,10,.16)');g.addColorStop(1,s.light?'rgba(0,2,5,.55)':'rgba(0,1,5,.85)');
@@ -407,7 +453,7 @@ function atmosphere(s:GameState,now:number,reduced=true){
     scene.fillRect(0,0,BW,BH);
   }
   // Una interfaz mínima y diegética, sin información de depuración dentro de la escena.
-  if(s.day===1){
+  if(s.day>=1){
     const prox=E.realItems(s).filter(o=>Math.hypot(o.x-s.rx,o.y-s.ry)<(o.r||1.3));
     if(prox.length){
       rect(BW/2-79,BH-27,158,17,'rgba(5,12,11,.84)','rgba(135,154,128,.50)');
@@ -446,6 +492,7 @@ function drawFull(s:GameState,now:number,frame?:HTMLCanvasElement|null){
     }else scene.drawImage(background,0,0);
     drawObjects(s,map,backgroundDepth,now);
   }
+  drawCampaignLandmarks(s,map);
   atmosphere(s,now,true);
 }
 export const BookMode={

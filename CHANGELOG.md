@@ -1,3 +1,11 @@
+# v0.32 — 2026-11-26
+
+Seis deducciones integradas en las puertas de la campaña; escenas y hitos visuales por capítulo; percepción no omnisciente en días 2–7; corrección de transición hospital→calle; carga sin alias ni acceso prematuro a flags; protección del autoguardado en la introducción; compilación Three.js comprobada; lockfile y despliegue del artefacto validado; recorridos integrales con los tres finales y recargas.
+
+No se declara versión 1.0. Ver QA_V032.md.
+
+---
+
 # Historial de desarrollo — NAMELESS 404 Premium
 
 ## v0.31 — Cinematic Camera — 29/10/2026

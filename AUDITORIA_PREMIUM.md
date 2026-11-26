@@ -1,3 +1,5 @@
+> Documento histórico. Para el estado y las instrucciones vigentes, consulta README.md y QA_V032.md.
+
 # Auditoría técnica — NAMELESS 404 v0.15 → Premium v0.16
 
 **Fecha:** 29 de octubre de 2026. **Base real:** contenido de `NAMELESS-404-v0.15-LINUX-FIX.zip` (v0.15, incluidos servidor local Python y siete días). Revisión por lectura del código, compilación, pruebas reproducibles y Chromium headless. Una prueba verde no es evidencia de terror, satisfacción o de calidad comercial.
