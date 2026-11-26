@@ -21,3 +21,5 @@ for(const choice of ['keep','free','replace']){
  });
  assert.equal(puzzles,6);console.log(`PASS full campaign ${choice}: 7 days, 6 deductions, ${reloads} reloads, rejected saves preserve state`);
 }
+
+{const g=E.newGame(),old=E.initial();delete old.flags;old.version=4;assert(g.load(old));assert(g.state().flags);console.log("PASS legacy save without flags");}

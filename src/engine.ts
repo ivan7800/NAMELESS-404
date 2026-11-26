@@ -399,7 +399,7 @@ export const NamelessEngine = (function () {
   function normalize(v) {
     if(!v||typeof v!=='object'||![4,5,6,7,8,9,10,11,12,13,14,VERSION].includes(v.version)) return null;
     // Validate before map access; clone so rejected/imported data never aliases the caller.
-    if(!v.flags||typeof v.flags!=='object'||Array.isArray(v.flags))return null;
+    if(v.flags!==undefined&&(!v.flags||typeof v.flags!=='object'||Array.isArray(v.flags)))return null;
     try { v=JSON.parse(JSON.stringify(v)); } catch { return null; }
     const z=initial();
     for(let k of Object.keys(z)) if(k in v) z[k]=v[k];
@@ -417,6 +417,9 @@ export const NamelessEngine = (function () {
     z.steps=Math.min(999999,Math.max(0,Number(z.steps)||0));
     z.journal=z.journal.filter(x=>typeof x==='string').slice(-30).map(x=>x.slice(0,240));
     z.scares=z.scares.filter(x=>typeof x==='string').slice(-30);
+    z.pulse=Number.isFinite(z.pulse)?Math.max(0,Math.floor(z.pulse)):0;
+    z.eventTick=Number.isFinite(z.eventTick)?Math.min(99999,Math.max(0,z.eventTick)):0;
+    for(const key of ['scene','eventId'])if(typeof z[key]!=='string')z[key]='intro';
     z.endingStage=Number.isInteger(z.endingStage)?Math.min(3,Math.max(0,z.endingStage)):0;
     if(z.flags.kibaWitness!==undefined&&typeof z.flags.kibaWitness!=='boolean')delete z.flags.kibaWitness;
     for(const key of ['kibaEvidence','kibaChaseBeats']){
