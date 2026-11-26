@@ -25,7 +25,7 @@ for (const path of pieces){
 }
 source+='\n})();\n';
 writeFileSync(join(dist,'bundle.js'),source);
-const html=readFileSync(join(dist,'index.html'),'utf8').replace(/<script type="module" src="\.\/src\/main(?:-three)?(?:\.ts|\.js)"><\/script>/,'<script defer src="./bundle.js"></script>');
+const html=readFileSync(join(dist,'index.html'),'utf8').replace('<script defer src="./docs/bundle.js"></script>','<script defer src="./bundle.js"></script>').replace(/<script type="module" src="\.\/src\/main(?:-three)?(?:\.ts|\.js)"><\/script>/,'<script defer src="./bundle.js"></script>');
 writeFileSync(join(dist,'index.html'),html);
 mkdirSync(join(dist,'assets'),{recursive:true});
 console.log('Compilación autónoma terminada en dist/ (también compatible con file://).');

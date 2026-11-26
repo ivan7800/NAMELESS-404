@@ -15,7 +15,8 @@ Aventura de terror psicológico de siete días y tres finales. Aki investiga el 
 - Escenas de resolución propias y seis hitos visuales: puerta 207, panel de estación, radiografía, casa, horno y terminal de origen. Se conservan los mapas y la dirección artística existentes.
 - La Copista usa visión, sonido y memoria también en los días 2–7. Se borra su recuerdo al cambiar de capítulo.
 - Carga robusta ante banderas inválidas; el estado importado no comparte referencias con su origen. Cerrar la introducción sin iniciar/continuar no borra el autoguardado previo.
-- CI compila, prueba y publica el mismo artefacto; docs se actualiza automáticamente desde dist.
+- Corregido un error de tipos GLSL que hacía fallar el shader WebGL2 nativo y activaba Canvas silenciosamente.
+- CI compila, prueba y publica el mismo artefacto; docs se actualiza automáticamente desde dist. La raíz también carga JavaScript compilado para admitir Pages desde rama; Vite conserva su entrada Three.js.
 
 ## Jugar y controles
 Linux: `chmod +x INICIAR-LINUX.sh` y `./INICIAR-LINUX.sh`. Mantén la terminal abierta y visita http://127.0.0.1:8765/ . Windows: usa INICIAR-WINDOWS.bat o la página publicada. Los guardados dependen del navegador y del origen; exporta JSON antes de cambiar de equipo, puerto o navegador.

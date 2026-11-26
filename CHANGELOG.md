@@ -2,6 +2,8 @@
 
 Seis deducciones integradas en las puertas de la campaña; escenas y hitos visuales por capítulo; percepción no omnisciente en días 2–7; corrección de transición hospital→calle; carga sin alias ni acceso prematuro a flags; protección del autoguardado en la introducción; compilación Three.js comprobada; lockfile y despliegue del artefacto validado; recorridos integrales con los tres finales y recargas.
 
+Corregidos además el arranque desde la raíz en Pages (no se sirve TypeScript como ejecutable) y una llamada GLSL vec2→vec3 inválida que impedía crear el renderer WebGL2 nativo. La prueba de navegador exige renderer nativo y framebuffer válido, fuerza Canvas para la ruta de compatibilidad y comprueba Three.js por separado.
+
 No se declara versión 1.0. Ver QA_V032.md.
 
 ---
@@ -18,4 +20,4 @@ No se declara versión 1.0. Ver QA_V032.md.
 - 13 tests unitarios añadidos y pruebas de interfaz en Chromium escritorio y móvil emulado.
 - Actualizados el lanzador Linux, la ayuda y el diagnóstico de versión.
 
-Los cambios de las v0.01–v0.30 y su documentación histórica permanecen disponibles en las versiones anteriores y en el repositorio de fuentes del proyecto. Esta versión entrega documentación activa centrada en la v0.31.
+Los cambios de las v0.01–v0.30 y su documentación histórica permanecen disponibles en las versiones anteriores y en el repositorio de fuentes del proyecto. Ese apartado describe la v0.31 histórica; la documentación vigente corresponde a la v0.32.

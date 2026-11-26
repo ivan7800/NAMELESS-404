@@ -6,6 +6,6 @@
 - BookMode.ts: Canvas y composición de las dos pantallas. Hitos proyectados de capítulos 2–7 con recorte por rayos, también sobre la imagen GPU.
 - bootstrap.ts: controles, panel de deducción accesible, audio y persistencia. El guardado automático requiere haber iniciado, recuperado o importado una partida.
 - normalize valida flags antes de consultar mapas y clona los datos de entrada. Una carga rechazada conserva el estado vivo.
-- build-offline.mjs combina módulos y sincroniza docs. Vite produce dist-vite por separado. Actions compila ambas variantes y publica docs después de las pruebas de motor y navegador.
+- build-offline.mjs combina módulos y sincroniza docs. La raíz carga docs/bundle.js para soportar Pages desde rama. El plugin HTML de Vite sustituye esa entrada por main-three.ts y produce dist-vite por separado. Actions compila ambas variantes y publica docs después de las pruebas de motor y navegador.
 
 Se mantienen @ts-nocheck en engine, render y bootstrap. No se afirma una migración estricta completa. Ver QA_V032.md para resultados y límites.

@@ -44,6 +44,7 @@ export class ThreeRetro {
   private mapKey='';
   private objectKey='';
   private lost=false;
+  private rendered=false;
   private textures:DataTexture[]=[];
 
   private constructor(width:number,height:number){
@@ -83,6 +84,16 @@ export class ThreeRetro {
     try{return new ThreeRetro(width,height);}catch(e){console.warn('Three.js no pudo iniciarse',e);return null;}
   }
   status():string{return this.lost?'three-context-lost':'threejs-webgl2';}
+  checkFrame():{ok:boolean;message:string;rgba:number[]}{
+    if(this.lost||!this.rendered)return {ok:false,message:'No existe un fotograma Three.js válido',rgba:[]};
+    try{
+      const gl=this.renderer.getContext(),rgba=new Uint8Array(4);
+      gl.readPixels(Math.floor(this.canvas.width/2),Math.floor(this.canvas.height/2),1,1,gl.RGBA,gl.UNSIGNED_BYTE,rgba);
+      const error=gl.getError();
+      return {ok:error===gl.NO_ERROR,message:error===gl.NO_ERROR?'Framebuffer Three.js leído sin error GL':'Error GL '+error,rgba:Array.from(rgba)};
+    }catch(e){return {ok:false,message:String(e),rgba:[]};}
+  }
+
   private addCuboid(group:Group,x:number,y:number,z:number,w:number,h:number,d:number,mat:MeshLambertMaterial):void{
     const obj=new Mesh(new BoxGeometry(w,h,d),mat);obj.position.set(x,y,z);group.add(obj);
   }
@@ -286,6 +297,7 @@ export class ThreeRetro {
         }
       }
       this.renderer.render(this.scene,this.camera);
+      this.rendered=true;
       return this.canvas;
     }catch(e){console.warn('Renderer Three.js: fallback Canvas 2D',e);return null;}
   }

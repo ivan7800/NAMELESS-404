@@ -93,7 +93,7 @@ void main(){
   // baseboard oxidation and fine cracks in world space.
   float painted=step(.46,fract(v_world.y*.49));
   float water=hash(floor(v_world.xzz*vec3(5.,3.,5.)+v_world.y*.65));
-  float drip=step(.84,hash(floor(v_world.xz*19.)))*(1.-smoothstep(.15,2.05,v_world.y));
+  float drip=step(.84,hash(vec3(floor(v_world.xz*19.),0.)))*(1.-smoothstep(.15,2.05,v_world.y));
   float tileJoin=step(.973,fract(v_world.x*2.25))+step(.979,fract(v_world.y*2.25));
   float baseboard=1.-smoothstep(.15,.34,v_world.y);
   float age=clamp(water*.19+drip*.25+baseboard*.20,0.,.6);

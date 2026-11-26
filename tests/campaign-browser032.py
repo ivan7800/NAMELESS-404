@@ -17,8 +17,16 @@ try:
   browser=pw.chromium.launch(headless=True,args=['--no-sandbox','--enable-unsafe-swiftshader'])
   for mobile in [False,True]:
    ctx=browser.new_context(viewport={'width':393 if mobile else 1440,'height':852 if mobile else 1000},is_mobile=mobile,has_touch=mobile)
+   if mobile:
+    # Exercise the actual compatibility path even on a WebGL-capable runner.
+    ctx.add_init_script("const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(kind,...args){return /^webgl/.test(kind)?null:original.call(this,kind,...args)}")
    page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
    page.goto(base+'/dist/');page.locator('#start').click()
+   assert page.evaluate('__namelessDebug.renderer()')==('canvas-fallback' if mobile else 'webgl2-native')
+   if not mobile:
+    page.locator('#diagnostics').click()
+    assert 'Lectura framebuffer WebGL2: PASS' in page.locator('#diagnosticsText').inner_text()
+    page.locator('#diagnostics').click()
    page.add_script_tag(content=route)
    page.evaluate("async()=>{window.testEngine=(await import('/dist/src/engine.js')).NamelessEngine}")
    # Reach day 2 through normal engine moves, then solve the actual DOM panel.
@@ -55,9 +63,18 @@ try:
    assert not errors,errors
    print('PASS HTTP', 'mobile' if mobile else 'desktop','all endings, deduction UI, partial reload, export/import, intro autosave; renderer',page.evaluate('__namelessDebug.renderer()'))
    ctx.close()
+  # Branch-based Pages serves the repository root: it must boot compiled JS too.
+  page=browser.new_page();root_errors=[];page.on('pageerror',lambda e:root_errors.append(str(e)))
+  page.goto(base+'/');page.locator('#start').click();page.locator('#swap').click()
+  assert page.evaluate('__namelessDebug.state().mode')=='rpg'
+  assert not root_errors,root_errors
+  print('PASS repository root entry: compiled JavaScript, start and world swap')
+  page.close()
   # Vite artifact compiles and boots its separate Three renderer, or exposes fallback honestly.
   page=browser.new_page();errs=[];page.on('pageerror',lambda e:errs.append(str(e)))
   page.goto(base+'/dist-vite/');page.locator('#start').click();page.locator('#diagnostics').click()
+  assert page.evaluate('__namelessDebug.renderer()')=='threejs-webgl2'
+  assert 'Lectura framebuffer WebGL2: PASS' in page.locator('#diagnosticsText').inner_text()
   print('VITE renderer:',page.evaluate('__namelessDebug.renderer()'))
   print(page.locator('#diagnosticsText').inner_text())
   assert not errs,errs
