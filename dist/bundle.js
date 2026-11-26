@@ -6851,16 +6851,29 @@ function bootGame(GraphicsBackend) {
     } render(); }
     function load() {
         try {
-            const current = localStorage.getItem(KEY), old = !current && PREVIOUS_KEYS.map(k => localStorage.getItem(k)).find(Boolean), raw = current || old;
-            if (!raw) {
-                notify('No hay partida guardada.');
-                return false;
-            }
-            if (game.load(JSON.parse(raw))) {
+            let found = false;
+            for (const key of [KEY, ...PREVIOUS_KEYS]) {
+                const raw = localStorage.getItem(key);
+                if (!raw)
+                    continue;
+                found = true;
+                let data;
+                try {
+                    data = JSON.parse(raw);
+                }
+                catch {
+                    continue;
+                }
+                if (!game.load(data))
+                    continue;
                 sessionStarted = true;
                 director.clear();
-                if (old) {
-                    localStorage.setItem(KEY, JSON.stringify(game.state()));
+                // Keep every historical copy. A damaged newer slot cannot hide a valid older one.
+                if (key !== KEY) {
+                    try {
+                        localStorage.setItem(KEY, JSON.stringify(game.state()));
+                    }
+                    catch { }
                     notify('Partida anterior recuperada. Se conserva el progreso de la campaña.');
                 }
                 else
@@ -6869,7 +6882,7 @@ function bootGame(GraphicsBackend) {
                 render();
                 return true;
             }
-            notify('El guardado es incompatible o esta danado.');
+            notify(found ? 'El guardado es incompatible o está dañado.' : 'No hay partida guardada.');
             return false;
         }
         catch (e) {
@@ -7045,8 +7058,10 @@ function bootGame(GraphicsBackend) {
         catch (e) { }
         if (savedAt > manualAt && recoverAuto())
             return;
-        if (!load() && !recoverAuto())
+        if (!load() && !recoverAuto()) {
+            sessionStarted = true;
             act(() => game.reset());
+        }
     });
     const canModal = typeof HTMLDialogElement !== 'undefined' && typeof $('introDialog').showModal === 'function';
     if (canModal)

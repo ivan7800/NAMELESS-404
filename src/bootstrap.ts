@@ -241,14 +241,20 @@ export function bootGame(GraphicsBackend) {
  }
  function save(){try{localStorage.setItem(KEY,JSON.stringify(game.state()));localStorage.setItem(MANUAL_TIME_KEY,String(Date.now()));notify('Partida guardada manualmente.')}catch(e){notify('No se pudo guardar: almacenamiento no disponible.')}render();}
  function load(){try{
-    const current=localStorage.getItem(KEY), old=!current&&PREVIOUS_KEYS.map(k=>localStorage.getItem(k)).find(Boolean), raw=current||old;
-    if(!raw){notify('No hay partida guardada.');return false;}
-    if(game.load(JSON.parse(raw))){sessionStarted=true;director.clear();
-      if(old) {localStorage.setItem(KEY,JSON.stringify(game.state()));notify('Partida anterior recuperada. Se conserva el progreso de la campaña.');}
-      else notify('Partida restaurada.');
+    let found=false;
+    for(const key of [KEY,...PREVIOUS_KEYS]){
+      const raw=localStorage.getItem(key);if(!raw)continue;found=true;
+      let data;try{data=JSON.parse(raw);}catch{continue;}
+      if(!game.load(data))continue;
+      sessionStarted=true;director.clear();
+      // Keep every historical copy. A damaged newer slot cannot hide a valid older one.
+      if(key!==KEY){
+        try{localStorage.setItem(KEY,JSON.stringify(game.state()));}catch{}
+        notify('Partida anterior recuperada. Se conserva el progreso de la campaña.');
+      }else notify('Partida restaurada.');
       flush();render();return true;
     }
-    notify('El guardado es incompatible o esta danado.');return false;
+    notify(found?'El guardado es incompatible o está dañado.':'No hay partida guardada.');return false;
   }catch(e){notify('No se pudo abrir la partida guardada.');return false;}}
  $('save').addEventListener('click',save);$('load').addEventListener('click',load);
  $('recoverAuto').addEventListener('click',recoverAuto);
@@ -328,7 +334,7 @@ export function bootGame(GraphicsBackend) {
    let savedAt=0, manualAt=0;
    try {savedAt=JSON.parse(localStorage.getItem(AUTO_KEY)||'null')?.savedAt||0;manualAt=Number(localStorage.getItem(MANUAL_TIME_KEY)||0);}catch(e){}
    if(savedAt>manualAt && recoverAuto())return;
-   if(!load() && !recoverAuto())act(()=>game.reset());
+   if(!load() && !recoverAuto()){sessionStarted=true;act(()=>game.reset());}
  });
  const canModal=typeof HTMLDialogElement!=='undefined'&&typeof $('introDialog').showModal==='function';
  if(canModal)$('introDialog').showModal();else notify('DÍA 1: explora el cartucho con X.');

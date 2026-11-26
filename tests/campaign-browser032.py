@@ -60,6 +60,18 @@ try:
    # Only the second reload leaves an untouched intro, so every byte must survive.
    page.reload();assert page.evaluate("localStorage.getItem('nameless404_autosave_v014')")==auto
    page.locator('#continue').click();assert page.evaluate('__namelessDebug.state().endingId')=='replace'
+   # Corruption of the newer slot must not hide a valid historical copy.
+   page.evaluate("""()=>{localStorage.clear();localStorage.setItem('nameless404_save_v08',JSON.stringify(__namelessDebug.state()));localStorage.setItem('nameless404_save_v09','{bad');localStorage.setItem('nameless404_autosave_v014','{bad')}""")
+   page.locator('#load').click();assert page.evaluate('__namelessDebug.state().endingId')=='replace'
+   assert page.evaluate("JSON.parse(localStorage.getItem('nameless404_save_v09')).endingId")=='replace'
+   # Newer malformed autosave falls back to the independent valid manual slot.
+   page.reload()
+   page.evaluate("localStorage.setItem('nameless404_autosave_v014',JSON.stringify({savedAt:Date.now()+60000,state:{flags:null}}))")
+   page.locator('#continue').click();assert page.evaluate('__namelessDebug.state().endingId')=='replace'
+   # Continue without any save starts a session with autosave enabled.
+   page.reload();page.evaluate('localStorage.clear()');page.locator('#continue').click()
+   page.locator('#swap').click()
+   page.wait_for_function("JSON.parse(localStorage.getItem('nameless404_autosave_v014')||'null')?.state.mode==='rpg'")
    assert not errors,errors
    print('PASS HTTP', 'mobile' if mobile else 'desktop','all endings, deduction UI, partial reload, export/import, intro autosave; renderer',page.evaluate('__namelessDebug.renderer()'))
    ctx.close()

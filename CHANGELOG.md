@@ -2,6 +2,8 @@
 
 Seis deducciones integradas en las puertas de la campaña; escenas y hitos visuales por capítulo; percepción no omnisciente en días 2–7; corrección de transición hospital→calle; carga sin alias ni acceso prematuro a flags; protección del autoguardado en la introducción; compilación Three.js comprobada; lockfile y despliegue del artefacto validado; recorridos integrales con los tres finales y recargas.
 
+La recuperación de partidas prueba también copias históricas cuando la más reciente está dañada; Continuar sin guardado inicia correctamente el autoguardado.
+
 Corregidos además el arranque desde la raíz en Pages (no se sirve TypeScript como ejecutable) y una llamada GLSL vec2→vec3 inválida que impedía crear el renderer WebGL2 nativo. La prueba de navegador exige renderer nativo y framebuffer válido, fuerza Canvas para la ruta de compatibilidad y comprueba Three.js por separado.
 
 No se declara versión 1.0. Ver QA_V032.md.
