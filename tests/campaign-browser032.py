@@ -45,9 +45,12 @@ try:
    for choice in ['keep','free','replace']:
     result=page.evaluate("""choice=>{const d=__namelessDebug;d.game.reset();campaignRoute.runCampaign(testEngine,d.game,choice,(g)=>{d.render();if(!g.load(JSON.parse(JSON.stringify(g.state()))))throw Error('reload')});d.save();d.autoWrite(true);return d.state().endingId}""",choice)
     assert result==choice
+   # Leaving an active session legitimately updates savedAt on pagehide.
+   page.reload()
    auto=page.evaluate("localStorage.getItem('nameless404_autosave_v014')")
-   # Closing/reloading the untouched intro must preserve the previous autosave.
-   page.reload();page.reload();assert page.evaluate("localStorage.getItem('nameless404_autosave_v014')")==auto
+   assert json.loads(auto)['state']['endingId']=='replace'
+   # Only the second reload leaves an untouched intro, so every byte must survive.
+   page.reload();assert page.evaluate("localStorage.getItem('nameless404_autosave_v014')")==auto
    page.locator('#continue').click();assert page.evaluate('__namelessDebug.state().endingId')=='replace'
    assert not errors,errors
    print('PASS HTTP', 'mobile' if mobile else 'desktop','all endings, deduction UI, partial reload, export/import, intro autosave; renderer',page.evaluate('__namelessDebug.renderer()'))
