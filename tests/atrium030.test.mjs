@@ -51,7 +51,7 @@ test('Zona inicial transitable y sin barreras nuevas en las rutas',()=>{
  assert(isAtriumCell(map,2,2));
  for(let d=1;d<=7;d++){const ss=E.initial();ss.day=d;assert(E.realMap(ss).length>0);assert(E.rpgMap(ss).length>0);}
 });
-test('Código narrativo sin modificación respecto a la v0.29',()=>{
+test('El estado persistente no contiene la cámara visual',()=>{
  assert(!/cameraYaw:|cameraPitch:/.test(readFileSync('src/engine.ts','utf8')), 'Visual camera must not become persistent gameplay state');
 });
 test('Canvas 2D proyecta paneles solo a la vista, con oclusión por rayos',()=>{
